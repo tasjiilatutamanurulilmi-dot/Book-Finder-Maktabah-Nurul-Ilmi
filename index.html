@@ -6628,51 +6628,80 @@ async function prosesFinalSimpanUbah() {
             setTimeout(() => { modal.style.opacity = '1'; }, 10);
         }
 
-        function tutupReviewKitab() {
-            let txtArea = document.getElementById('teksReviewInput');
-            
-            if (txtArea && txtArea.getAttribute('contenteditable') === 'true') {
-                
-                let tempDiv = document.createElement('div');
-                tempDiv.innerHTML = txtArea.innerHTML;
-                let teksSaatIni = tempDiv.innerHTML;
-                let teksAsli = currentBookInfo.teksReview || "";
-                
-                let adaPerubahanTeks = (teksSaatIni !== teksAsli);
-                let adaFotoDepanBaru = (pathFotoDepanTemp && pathFotoDepanTemp !== (currentBookInfo.fotoDepan || ""));
-                let adaFotoSampingBaru = (pathFotoSampingTemp && pathFotoSampingTemp !== (currentBookInfo.fotoSamping || ""));
+        // Apakah ada tulisan/foto yang belum disimpan di modal review
+        function adaPerubahanReview() {
+            const txt = document.getElementById('teksReviewInput');
+            if (!txt || !currentBookInfo) return false;
+            let teksSaatIni = (txt.innerText.trim() === "") ? "" : txt.innerHTML;
+            let teksAsli = currentBookInfo.teksReview || "";
+            let adaTeks = (teksSaatIni !== teksAsli);
+            let adaFotoDepan = (pathFotoDepanTemp && pathFotoDepanTemp !== (currentBookInfo.fotoDepan || ""));
+            let adaFotoSamping = (pathFotoSampingTemp && pathFotoSampingTemp !== (currentBookInfo.fotoSamping || ""));
+            return adaTeks || !!adaFotoDepan || !!adaFotoSamping;
+        }
 
-                if (adaPerubahanTeks || adaFotoDepanBaru || adaFotoSampingBaru) {
-                    
-                    // Menggunakan SweetAlert2 alih-alih confirm bawaan
-                    Swal.fire({
-                        title: 'Yakin mau membuang?',
-                        text: "Ada perubahan yang belum disimpan.",
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonColor: '#d33', // Merah untuk 'Iya' (karena membuang)
-                        cancelButtonColor: '#3085d6', // Biru untuk 'Tidak'
-                        confirmButtonText: 'Iya',
-                        cancelButtonText: 'Tidak',
-                        reverseButtons: true // Membalik posisi tombol (Tidak di kiri, Iya di kanan)
-                    }).then((result) => {
-                        // Jika user menekan tombol 'Iya'
-                        if (result.isConfirmed) {
-                            toggleEditReview(); 
-                            jalankanTutupModal();
-                        }
-                        // Jika menekan 'Tidak', biarkan saja (tidak melakukan apa-apa)
-                    });
-                    
-                    return; // Hentikan fungsi di sini agar modal tidak langsung tertutup
-                }
-                
-                // Jika tidak ada perubahan sama sekali
-                toggleEditReview(); 
+        // Kunci editor (idempotent: aman dipanggil walau sudah terkunci)
+        function kunciEditReview() {
+            const input = document.getElementById('teksReviewInput');
+            const btnEdit = document.getElementById('btnEditReview');
+            const btnSave = document.getElementById('btnSaveReview');
+            const toolbar = document.getElementById('editorToolbar');
+            if (input) {
+                input.setAttribute('contenteditable', 'false');
+                input.style.borderTopLeftRadius = '12px';
+                input.style.borderTopRightRadius = '12px';
+                input.style.background = '#f9f9f9';
             }
+            if (btnEdit) btnEdit.style.display = 'inline-block';
+            if (btnSave) btnSave.style.display = 'none';
+            if (toolbar) toolbar.style.display = 'none';
+        }
 
-            // Jika sedang tidak dalam mode edit, atau tidak ada perubahan, langsung tutup
-            jalankanTutupModal();
+        // Buang tulisan & foto yang belum disimpan, kembali ke isi terakhir yang tersimpan
+        function buangPerubahanReview() {
+            const txt = document.getElementById('teksReviewInput');
+            if (txt) txt.innerHTML = currentBookInfo.teksReview || "";
+            pathFotoDepanTemp = currentBookInfo.fotoDepan || "";
+            pathFotoSampingTemp = currentBookInfo.fotoSamping || "";
+            setPreviewBackground('boxUploadDepanRev', pathFotoDepanTemp, 'inputDepan');
+            setPreviewBackground('boxUploadSampingRev', pathFotoSampingTemp, 'inputSamping');
+            kunciEditReview();
+        }
+
+        // Jika ada perubahan: tanya Simpan / Jangan simpan / Batal. Jika tidak ada: langsung lanjut.
+        function tanyaPerubahanReview(aksiLanjut) {
+            if (!adaPerubahanReview()) { aksiLanjut(); return; }
+            Swal.fire({
+                title: 'Yakin mau disimpan?',
+                text: 'Ada perubahan yang belum disimpan.',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: 'Simpan',
+                denyButtonText: 'Jangan simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#3085d6',
+                denyButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true
+            }).then(async (r) => {
+                if (r.isConfirmed) {
+                    await simpanReviewKitab(false);
+                    if (!adaPerubahanReview()) aksiLanjut(); // hanya lanjut kalau benar-benar tersimpan
+                } else if (r.isDenied) {
+                    buangPerubahanReview();
+                    aksiLanjut();
+                }
+                // Batal: tidak melakukan apa-apa, kembali ke tulisan yang masih ada
+            });
+        }
+
+        // Tombol kembali (←)
+        function tutupReviewKitab() {
+            tanyaPerubahanReview(() => {
+                kunciEditReview();
+                jalankanTutupModal();
+            });
         }
 
         // Fungsi khusus untuk mengeksekusi animasi tutup modal
@@ -6694,7 +6723,7 @@ async function prosesFinalSimpanUbah() {
 
         function tundaSimpanReview() {
             setTimeout(() => {
-                simpanReviewKitab();
+                tanyaPerubahanReview(kunciEditReview);
             }, 300); // Tunda 300 milidetik agar gelombang selesai merambat
         }
 
@@ -6818,8 +6847,9 @@ async function prosesFinalSimpanUbah() {
                 setPreviewBackground('boxUploadSampingRev', dataUrl, 'inputSamping');
             }
 
-            // Auto-save foto di latar belakang
-            simpanReviewKitab(true);
+            // Foto TIDAK langsung disimpan: ditanyakan saat tombol ✓ / kembali ditekan
+            const txtReview = document.getElementById('teksReviewInput');
+            if (txtReview && txtReview.getAttribute('contenteditable') === 'false') toggleEditReview();
         }
 
         function setPreviewBackground(boxId, srcUrl, inputId) {
