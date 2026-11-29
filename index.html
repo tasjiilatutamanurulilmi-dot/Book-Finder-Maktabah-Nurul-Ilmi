@@ -884,8 +884,8 @@
         }
 
         /* Popup lihat foto (besar) */
-        .foto-viewer { width: 100%; max-height: 66vh; margin: 0 auto; overflow: auto; border-radius: 10px; }
-        .foto-besar { display: block; margin: 0 auto; max-width: 100%; max-height: 66vh; width: auto; height: auto; cursor: zoom-in; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); transition: max-width 0.3s ease, max-height 0.3s ease, width 0.3s ease; }
+        .foto-viewer { max-width: min(88vw, 900px); max-height: 68vh; margin: 0 auto; overflow: auto; border-radius: 10px; }
+        .foto-besar { display: block; margin: 0 auto; max-width: 100%; max-height: 68vh; width: auto; height: auto; cursor: zoom-in; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); transition: max-width 0.3s ease, max-height 0.3s ease, width 0.3s ease; }
         .foto-besar.diperbesar { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
         .foto-hint { margin-top: 10px; font-size: 0.85rem; color: var(--brown-dark); opacity: 0.75; text-align: center; }
 
@@ -6986,8 +6986,8 @@ async function prosesFinalSimpanUbah() {
                         } else if (r.isDenied) {
                             Swal.fire({
                                 html: '<div class="foto-viewer"><img class="foto-besar" src="' + srcUrl + '" alt="Foto" title="Klik untuk memperbesar"></div><div class="foto-hint">Klik gambar untuk memperbesar / memperkecil</div>',
-                                width: 'min(94vw, 960px)',
-                                padding: '3.2em 1em 1em',
+                                width: 'auto',
+                                padding: '1.2em 1.2em 1em',
                                 showConfirmButton: false,
                                 showCloseButton: true,
                                 didOpen: () => {
