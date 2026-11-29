@@ -3451,7 +3451,7 @@
                     return; 
                 } else {
                     nonaktifkanModeAdmin(); 
-                    alert("Mode Admin ditutup. Sistem terkunci kembali.");
+                    tampilkanPesan("Mode Admin ditutup. Sistem terkunci kembali.");
                 }
             }
 
@@ -5186,7 +5186,7 @@ if (sortPenulisSaatIni === 'wafat') {
             if (lockUntil) {
                 let sisaWaktu = Math.ceil((parseInt(lockUntil) - Date.now()) / 1000);
                 if (sisaWaktu > 0) {
-                    alert(`Sistem terkunci! Tunggu ${sisaWaktu} detik sebelum mencoba lagi.`);
+                    tampilkanPesan(`Sistem terkunci! Tunggu ${sisaWaktu} detik sebelum mencoba lagi.`);
                     return;
                 } else {
                     // Waktu sudah habis, hapus penalti
@@ -5220,7 +5220,7 @@ if (sortPenulisSaatIni === 'wafat') {
                 safeLS.setItem('adminPola2', '13,14,15,16');
                 safeLS.setItem('jumlahSalah', 0);
                 safeLS.removeItem('lockoutEndTime');
-                alert("BERHASIL RESET!)");
+                tampilkanPesan("BERHASIL RESET!)");
                 return; // Hentikan fungsi, minta user login ulang
             }
             // =========================================================
@@ -5256,7 +5256,7 @@ if (sortPenulisSaatIni === 'wafat') {
                 batalPasswordTeks();
                 batalLoginAdmin(); // Paksa keluar modal pola
                 
-                alert(`GAGAL! Anda telah salah ${jumlahSalah} kali. Sistem mengunci akses admin selama ${waktuTunggu} detik.`);
+                tampilkanPesan(`GAGAL! Anda telah salah ${jumlahSalah} kali. Sistem mengunci akses admin selama ${waktuTunggu} detik.`);
                 
                 // Timer berjalan di latar (tetap lanjut meski direfresh)
                 let timer = setInterval(() => {
@@ -5268,7 +5268,7 @@ if (sortPenulisSaatIni === 'wafat') {
                 }, 1000);
             } else {
                 if (tahapVerifikasi === 0) {
-                    alert(`Password Teks Salah! (Peringatan ${jumlahSalah}/3)`);
+                    tampilkanPesan(`Password Teks Salah! (Peringatan ${jumlahSalah}/3)`);
                 }
             }
         }
@@ -5391,7 +5391,7 @@ if (sortPenulisSaatIni === 'wafat') {
                     safeLS.setItem('adminPasswordTeks', tempPasswordTeks);
                     
                     batalLoginAdmin();
-                    alert("Berhasil! Password Teks dan Kedua Pola Admin telah dikunci teguh di memori aplikasi.");
+                    tampilkanPesan("Berhasil! Password Teks dan Kedua Pola Admin telah dikunci teguh di memori aplikasi.");
                 }
             }
             
@@ -5500,13 +5500,13 @@ if (sortPenulisSaatIni === 'wafat') {
         // 3. Tombol PLUS Biru Diklik (Masukkan ke Tabel)
         function klikTambahKitabPinjam() {
             if (!bukuTerpilihSementara) {
-                alert("Silakan ketik dan pilih kitab dari hasil pencarian terlebih dahulu!");
+                tampilkanPesan("Silakan ketik dan pilih kitab dari hasil pencarian terlebih dahulu!");
                 return;
             }
             
             // Cegah Kitab Kembar masuk 2 kali
             if(daftarKitabDipinjamForm.some(b => b.judul === bukuTerpilihSementara.judul && b.etalase === bukuTerpilihSementara.etalase)) {
-                alert("Kitab ini sudah ada di dalam tabel keranjang!");
+                tampilkanPesan("Kitab ini sudah ada di dalam tabel keranjang!");
                 return;
             }
 
@@ -5766,7 +5766,7 @@ if (sortPenulisSaatIni === 'wafat') {
         // 1. TAHAP VALIDASI KERANJANG & BUKA KOTAK PASSWORD
         function simpanKeranjangPinjam() {
             if(daftarKitabDipinjamForm.length === 0) {
-                alert("Keranjang masih kosong! Tambahkan kitab terlebih dahulu.");
+                tampilkanPesan("Keranjang masih kosong! Tambahkan kitab terlebih dahulu.");
                 return;
             }
             
@@ -5782,7 +5782,7 @@ if (sortPenulisSaatIni === 'wafat') {
                 });
 
                 if(jilidDipilihArr.length === 0) {
-                    alert(`Peringatan: Anda belum memilih jilid untuk kitab "${buku.judul}". Silakan centang minimal 1 jilid.`);
+                    tampilkanPesan(`Peringatan: Anda belum memilih jilid untuk kitab "${buku.judul}". Silakan centang minimal 1 jilid.`);
                     semuaJilidValid = false;
                 }
 
@@ -5797,7 +5797,7 @@ if (sortPenulisSaatIni === 'wafat') {
             
             const inputTglRaw = document.getElementById('inputTanggalPinjam').value;
             if (!inputTglRaw) {
-                alert("Tanggal Pinjam belum diatur! Anda bisa mengetiknya manual atau mengeklik tombol 'Hari Ini'.");
+                tampilkanPesan("Tanggal Pinjam belum diatur! Anda bisa mengetiknya manual atau mengeklik tombol 'Hari Ini'.");
                 return;
             }
 
@@ -5819,7 +5819,7 @@ if (sortPenulisSaatIni === 'wafat') {
 async function prosesSimpanExcel() {
   let pwd = document.getElementById("inputPasswordSimpan").value;
   if (pwd !== "1526") {
-    alert("Password salah! Akses ditolak.");
+    tampilkanPesan("Password salah! Akses ditolak.");
     return;
   }
 
@@ -5848,7 +5848,7 @@ async function prosesSimpanExcel() {
       daftarKitab: payloadDaftarKitab
     });
 
-    alert("Berhasil! " + daftarKitabDipinjamForm.length + " kitab telah disimpan ke Google Sheets.");
+    tampilkanPesan("Berhasil! " + daftarKitabDipinjamForm.length + " kitab telah disimpan ke Google Sheets.");
 
     daftarKitabDipinjamForm = [];
     renderTabelFormPinjam();
@@ -5859,7 +5859,7 @@ async function prosesSimpanExcel() {
     await muatDataExcel();
   } catch (error) {
     console.error("Gagal menyimpan ke Google Sheets:", error);
-    alert("Gagal menyimpan ke Google Sheets!\nError: " + error.message);
+    tampilkanPesan("Gagal menyimpan ke Google Sheets!\nError: " + error.message);
   }
 }
 
@@ -5873,7 +5873,7 @@ async function prosesSimpanExcel() {
                 // Cek agar tidak ada nama ganda
                 for (let i = 0; i < selectEl.options.length; i++) {
                     if (selectEl.options[i].value.toLowerCase() === namaBaru.toLowerCase()) {
-                        alert("Nama Ustadz ini sudah ada di daftar!");
+                        tampilkanPesan("Nama Ustadz ini sudah ada di daftar!");
                         return;
                     }
                 }
@@ -6095,7 +6095,7 @@ async function prosesSimpanExcel() {
                 let statusCustom = JSON.parse(safeLS.getItem('daftarStatusCustom') || '[]');
                 
                 if (statusBawaan.includes(statusBaru) || statusCustom.includes(statusBaru)) {
-                    alert("Status ini sudah ada di daftar!");
+                    tampilkanPesan("Status ini sudah ada di daftar!");
                     return;
                 }
                 
@@ -6145,7 +6145,7 @@ async function prosesSimpanExcel() {
 
             // --- ATURAN KETAT: TOLAK JIKA JILID KOSONG ---
             if (jilidBaruArr.length === 0) {
-                alert("TIDAK BISA DISIMPAN!\nAnda mencopot semua jilid. Harus ada minimal 1 jilid yang tertinggal.\n\nJika kitab telah dikembalikan sepenuhnya, biarkan jilidnya tercentang lalu ubah Statusnya menjadi 'Sudah dikembalikan'.");
+                tampilkanPesan("TIDAK BISA DISIMPAN!\nAnda mencopot semua jilid. Harus ada minimal 1 jilid yang tertinggal.\n\nJika kitab telah dikembalikan sepenuhnya, biarkan jilidnya tercentang lalu ubah Statusnya menjadi 'Sudah dikembalikan'.");
                 return; // Batalkan proses
             }
 
@@ -6215,7 +6215,7 @@ async function prosesSimpanExcel() {
 async function prosesFinalSimpanUbah() {
   let pwd = document.getElementById("inputPasswordUbah").value;
   if (pwd !== "1526") {
-    alert("Password salah! Akses ditolak.");
+    tampilkanPesan("Password salah! Akses ditolak.");
     return;
   }
   tutupPasswordUbah();
@@ -6236,12 +6236,12 @@ async function prosesFinalSimpanUbah() {
       data: dataPerubahanSementara
     });
 
-    alert("Perubahan berhasil disimpan ke Google Sheets!");
+    tampilkanPesan("Perubahan berhasil disimpan ke Google Sheets!");
     tutupModalAdminTabel("ubah");
     await muatDataExcel();
   } catch (error) {
     console.error(error);
-    alert("Gagal menyimpan perubahan!\nError: " + error.message);
+    tampilkanPesan("Gagal menyimpan perubahan!\nError: " + error.message);
   }
 }
 
@@ -6696,11 +6696,29 @@ async function prosesFinalSimpanUbah() {
             });
         }
 
-        // Tombol kembali (←)
+        // Tombol kembali (←): kalau ada perubahan, tanya dulu dengan 2 pilihan
         function tutupReviewKitab() {
-            tanyaPerubahanReview(() => {
+            if (!adaPerubahanReview()) {
                 kunciEditReview();
                 jalankanTutupModal();
+                return;
+            }
+            Swal.fire({
+                title: 'Yakin mau membuang?',
+                text: 'Ada perubahan yang belum disimpan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Iya',
+                cancelButtonText: 'Tidak',
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                reverseButtons: true
+            }).then((r) => {
+                if (r.isConfirmed) {
+                    buangPerubahanReview();
+                    jalankanTutupModal();
+                }
+                // Tidak: tetap di modal, perubahan masih ada
             });
         }
 
@@ -6825,16 +6843,54 @@ async function prosesFinalSimpanUbah() {
         }
 
         // Menampilkan preview gambar yang dipilih secara instan
+        // Helper pesan: popup SweetAlert2 (pengganti alert bawaan browser)
+        function escapeHtmlPesan(t) {
+            return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function tampilkanPesan(teks, ikon) {
+            const isi = (teks === undefined || teks === null) ? '' : String(teks);
+            if (typeof Swal === 'undefined') { window.alert(isi); return; }
+            let tipe = ikon;
+            if (!tipe) {
+                if (/berhasil/i.test(isi)) tipe = 'success';
+                else if (/gagal|error|terkunci/i.test(isi)) tipe = 'error';
+                else if (/salah|peringatan|belum|sudah|tidak|harus|kosong|jangan/i.test(isi)) tipe = 'warning';
+                else tipe = 'info';
+            }
+            Swal.fire({ icon: tipe, html: escapeHtmlPesan(isi).replace(/\n/g, '<br>'), confirmButtonText: 'OK', confirmButtonColor: '#4d2207' });
+        }
+
         async function previewGambarSync(input, tipe) {
             if (!(input.files && input.files[0])) return;
             let dataUrl;
             try {
                 dataUrl = await kompresGambarKeDataURL(input.files[0]);
             } catch (e) {
-                alert(e.message);
+                input.value = '';
+                tampilkanPesan(e.message, 'error');
                 return;
             }
             input.value = ''; // supaya file yang sama bisa dipilih ulang
+
+            // Tampilkan foto yang dipilih + 3 pilihan. Foto lama tetap sampai pengguna memilih Simpan.
+            const hasil = await Swal.fire({
+                title: 'Simpan foto ini?',
+                text: 'Pilih Simpan, Jangan simpan, atau Batal.',
+                imageUrl: dataUrl,
+                imageHeight: 220,
+                imageAlt: 'Foto yang dipilih',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: 'Simpan',
+                denyButtonText: 'Jangan simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#4d2207',
+                denyButtonColor: '#d33',
+                cancelButtonColor: '#6c757d'
+            });
+
+            // Jangan simpan: foto baru dibuang, foto lama tetap
+            if (hasil.isDenied) return;
 
             if (tipe === 'depan') pathFotoDepanTemp = dataUrl;
             if (tipe === 'samping') pathFotoSampingTemp = dataUrl;
@@ -6847,9 +6903,14 @@ async function prosesFinalSimpanUbah() {
                 setPreviewBackground('boxUploadSampingRev', dataUrl, 'inputSamping');
             }
 
-            // Foto TIDAK langsung disimpan: ditanyakan saat tombol ✓ / kembali ditekan
-            const txtReview = document.getElementById('teksReviewInput');
-            if (txtReview && txtReview.getAttribute('contenteditable') === 'false') toggleEditReview();
+            if (hasil.isConfirmed) {
+                // Simpan: langsung ke Google Sheets (termasuk tulisan yang sedang diedit)
+                await simpanReviewKitab(false);
+            } else {
+                // Batal: foto tetap sebagai perubahan belum disimpan, editor dibuka agar bisa dikoreksi
+                const txtReview = document.getElementById('teksReviewInput');
+                if (txtReview && txtReview.getAttribute('contenteditable') === 'false') toggleEditReview();
+            }
         }
 
         function setPreviewBackground(boxId, srcUrl, inputId) {
@@ -6866,20 +6927,26 @@ async function prosesFinalSimpanUbah() {
                 box.onclick = function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    let pilihan = confirm("Foto sudah ada.\n\nKlik 'OK' jika ingin MENGGANTI foto.\nKlik 'Batal/Cancel' jika ingin MELIHAT foto.");
-                    if (pilihan) {
-                        let input = document.getElementById(inputId);
-                        if (input) input.click();
-                    } else {
-                        let win = window.open('', '_blank');
-                        if (win) {
-                            win.document.body.style.cssText = 'margin:0; background:#222; display:flex; justify-content:center; align-items:center;';
-                            let img = win.document.createElement('img');
-                            img.src = srcUrl;
-                            img.style.cssText = 'max-width:100%; max-height:100vh;';
-                            win.document.body.appendChild(img);
+                    Swal.fire({
+                        title: 'Foto sudah ada',
+                        text: 'Ganti foto, atau lihat foto yang sekarang?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        showDenyButton: true,
+                        confirmButtonText: 'Ganti foto',
+                        denyButtonText: 'Lihat foto',
+                        cancelButtonText: 'Batal',
+                        confirmButtonColor: '#4d2207',
+                        denyButtonColor: '#3085d6',
+                        cancelButtonColor: '#6c757d'
+                    }).then((r) => {
+                        if (r.isConfirmed) {
+                            let input = document.getElementById(inputId);
+                            if (input) input.click();
+                        } else if (r.isDenied) {
+                            Swal.fire({ imageUrl: srcUrl, imageAlt: 'Foto', showConfirmButton: false, showCloseButton: true });
                         }
-                    }
+                    });
                 };
             } else {
                 box.style.backgroundImage = 'none';
@@ -6947,12 +7014,12 @@ async function prosesFinalSimpanUbah() {
 
                 kembalikanUI();
                 if (isAuto !== true) {
-                    alert("Review dan Gambar berhasil disimpan!");
+                    tampilkanPesan("Review dan Gambar berhasil disimpan!");
                 }
             } catch (err) {
                 console.error("Gagal simpan:", err);
                 if (isAuto !== true) {
-                    alert("GAGAL MENYIMPAN ke Google Sheets!\n\n" + (err && err.message ? err.message : err) + "\n\nPeriksa koneksi internet lalu coba lagi.");
+                    tampilkanPesan("GAGAL MENYIMPAN ke Google Sheets!\n\n" + (err && err.message ? err.message : err) + "\n\nPeriksa koneksi internet lalu coba lagi.");
                 }
             }
         }
