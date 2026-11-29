@@ -872,15 +872,31 @@
             border-radius: 50%; /* Area klik menjadi lingkaran stabil meski diputar */
         }
 
+        .close-btn {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
         .close-btn:hover {
             color: var(--brown-light);
-            transform: scale(1.35);
+            background-color: rgba(77, 34, 7, 0.08);
+            box-shadow: 0 0 0 6px rgba(77, 34, 7, 0.06);
+            transform: scale(1.2) rotate(90deg);
         }
 
         .close-btn:active {
             color: var(--brown-dark);
-            transform: scale(1.1) rotate(180deg);
-            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), color 0.2s;
+            animation: closeSpin 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes closeSpin {
+            0%   { transform: scale(1) rotate(0deg); }
+            45%  { transform: scale(0.85) rotate(260deg); }
+            75%  { transform: scale(1.12) rotate(340deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .close-btn, .close-btn:active { animation: none !important; transition: color 0.2s ease; }
         }
         
         .modal-title { font-size: 2rem; margin-bottom: 10px; color: var(--brown-dark); }
@@ -6925,6 +6941,8 @@ async function prosesFinalSimpanUbah() {
                 box.classList.add('ada-gambar');
 
                 box.onclick = function (e) {
+                    // Klik yang berasal dari input file (ada di dalam kotak) jangan diproses lagi
+                    if (e.target && e.target.tagName === 'INPUT') return;
                     e.preventDefault();
                     e.stopPropagation();
                     Swal.fire({
@@ -6951,7 +6969,8 @@ async function prosesFinalSimpanUbah() {
             } else {
                 box.style.backgroundImage = 'none';
                 box.classList.remove('ada-gambar');
-                box.onclick = function () {
+                box.onclick = function (e) {
+                    if (e && e.target && e.target.tagName === 'INPUT') return;
                     let input = document.getElementById(inputId);
                     if (input) input.click();
                 };
