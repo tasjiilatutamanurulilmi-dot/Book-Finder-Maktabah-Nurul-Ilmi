@@ -884,7 +884,10 @@
         }
 
         /* Popup lihat foto (besar) */
-        .foto-besar { display: block; margin: 0 auto; height: min(70vh, 600px); width: auto; max-width: 86vw; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); }
+        .foto-viewer { max-width: min(88vw, 900px); max-height: 68vh; margin: 0 auto; overflow: auto; border-radius: 10px; }
+        .foto-besar { display: block; margin: 0 auto; max-width: 100%; max-height: 68vh; width: auto; height: auto; cursor: zoom-in; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); transition: max-width 0.3s ease, max-height 0.3s ease, width 0.3s ease; }
+        .foto-besar.diperbesar { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
+        .foto-hint { margin-top: 10px; font-size: 0.85rem; color: var(--brown-dark); opacity: 0.75; text-align: center; }
 
         /* Popup progres simpan */
         .progres-wrap { padding: 8px 4px 4px; }
@@ -6828,7 +6831,21 @@ async function prosesFinalSimpanUbah() {
         });
 
         // Kompres gambar jadi JPEG kecil (data URL) supaya muat di 1 sel Google Sheets (maks ~50.000 karakter)
-        function kompresGambarKeDataURL(file, maxSisi = 240, kualitas = 0.6) {
+        // Batas aman satu sel Google Sheets = 50.000 karakter (termasuk teks data URL).
+        // Fungsi ini mencoba resolusi & kualitas tertinggi dulu, lalu turun sampai muat di batas aman.
+        const BATAS_KARAKTER_GAMBAR = 45000;
+        const PILIHAN_KOMPRESI_GAMBAR = [
+            { sisi: 1000, kualitas: 0.88 },
+            { sisi: 900,  kualitas: 0.85 },
+            { sisi: 800,  kualitas: 0.82 },
+            { sisi: 700,  kualitas: 0.8 },
+            { sisi: 600,  kualitas: 0.78 },
+            { sisi: 520,  kualitas: 0.75 },
+            { sisi: 440,  kualitas: 0.7 },
+            { sisi: 360,  kualitas: 0.65 }
+        ];
+
+        function kompresGambarKeDataURL(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
@@ -6836,15 +6853,26 @@ async function prosesFinalSimpanUbah() {
                     const img = new Image();
                     img.onerror = () => reject(new Error("File bukan gambar yang valid."));
                     img.onload = () => {
-                        let skala = Math.min(1, maxSisi / Math.max(img.width, img.height));
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.max(1, Math.round(img.width * skala));
-                        canvas.height = Math.max(1, Math.round(img.height * skala));
-                        const ctx = canvas.getContext('2d');
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', kualitas));
+                        const gambarSumber = (ukuran) => {
+                            const skala = Math.min(1, ukuran / Math.max(img.width, img.height));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.max(1, Math.round(img.width * skala));
+                            canvas.height = Math.max(1, Math.round(img.height * skala));
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            return canvas;
+                        };
+                        let hasil = null;
+                        for (const p of PILIHAN_KOMPRESI_GAMBAR) {
+                            const url = gambarSumber(p.sisi).toDataURL('image/jpeg', p.kualitas);
+                            hasil = url;
+                            if (url.length <= BATAS_KARAKTER_GAMBAR) break;
+                        }
+                        resolve(hasil);
                     };
                     img.src = reader.result;
                 };
@@ -6957,11 +6985,24 @@ async function prosesFinalSimpanUbah() {
                             if (input) input.click();
                         } else if (r.isDenied) {
                             Swal.fire({
-                                html: '<img class="foto-besar" src="' + srcUrl + '" alt="Foto">',
+                                html: '<div class="foto-viewer"><img class="foto-besar" src="' + srcUrl + '" alt="Foto" title="Klik untuk memperbesar"></div><div class="foto-hint">Klik gambar untuk memperbesar / memperkecil</div>',
                                 width: 'auto',
-                                padding: '1.2em 1.2em 1.6em',
+                                padding: '1.2em 1.2em 1em',
                                 showConfirmButton: false,
-                                showCloseButton: true
+                                showCloseButton: true,
+                                didOpen: () => {
+                                    const img = document.querySelector('.foto-viewer .foto-besar');
+                                    const hint = document.querySelector('.foto-hint');
+                                    if (!img) return;
+                                    img.addEventListener('click', () => {
+                                        const besar = img.classList.toggle('diperbesar');
+                                        if (hint) hint.textContent = besar ? 'Klik lagi untuk memperkecil' : 'Klik gambar untuk memperbesar / memperkecil';
+                                        if (besar) {
+                                            const v = document.querySelector('.foto-viewer');
+                                            if (v) { v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2; v.scrollTop = 0; }
+                                        }
+                                    });
+                                }
                             });
                         }
                     });
