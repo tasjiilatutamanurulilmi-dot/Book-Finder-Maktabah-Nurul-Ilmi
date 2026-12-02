@@ -3260,6 +3260,10 @@
                         <div style="position: absolute; bottom: 15px; right: 15px;">
                             
                             <!-- Tombol Edit (Awalnya Muncul) -->
+                            <button id="btnUnduhReview" class="btn-bulat-ripple" onclick="unduhReviewDoc()" title="Unduh review (.doc)" style="margin-right: 8px;">
+                                <i class="fa-solid fa-download" style="font-size: 1.2rem;"></i>
+                            </button>
+
                             <button id="btnEditReview" class="btn-bulat-ripple" onclick="tundaToggleEdit()" title="Edit Review">
                                 <i class="fa-solid fa-pen" style="font-size: 1.3rem;"></i>
                             </button>
@@ -7059,12 +7063,17 @@ async function prosesFinalSimpanUbah() {
 
             const progres = (isAuto !== true) ? mulaiPopupProgres() : null;
             try {
-                await Promise.race([
+                const hasil = await Promise.race([
                     kirimKeGoogleSheets({
                         aksi: "simpanReview",
                         etalase: etalaseFolder,
                         nomorUrut: currentBookInfo.nomorUrut,
                         judul: currentBookInfo.judul,
+                        namaFile: namaFileReview(),
+                        penulis: currentBookInfo.penulis || "",
+                        cetakan: currentBookInfo.cetakan || "",
+                        bidang: currentBookInfo.bidang || "",
+                        wafatTeks: wafatUntukDokumen(),
                         fotoDepan: finalPathDepan,
                         fotoSamping: finalPathSamping,
                         teksReview: teksBaru
@@ -7073,17 +7082,85 @@ async function prosesFinalSimpanUbah() {
                 ]);
 
                 currentBookInfo.teksReview = teksBaru;
-                currentBookInfo.fotoDepan = finalPathDepan;
-                currentBookInfo.fotoSamping = finalPathSamping;
+                currentBookInfo.fotoDepan = (hasil && hasil.fotoDepanUrl) || finalPathDepan;
+                currentBookInfo.fotoSamping = (hasil && hasil.fotoSampingUrl) || finalPathSamping;
+                pathFotoDepanTemp = currentBookInfo.fotoDepan;
+                pathFotoSampingTemp = currentBookInfo.fotoSamping;
 
                 kembalikanUI();
-                if (progres) progres.berhasil("Review dan gambar sudah tersimpan di Google Sheets.");
+                const catatanServer = (hasil && hasil.peringatan) ? " Catatan: " + hasil.peringatan : "";
+                if (progres) progres.berhasil("Review dan gambar sudah tersimpan." + catatanServer);
             } catch (err) {
                 console.error("Gagal simpan:", err);
                 const pesanErr = (err && err.message) ? err.message : String(err);
                 if (progres) progres.gagal(pesanErr);
                 else tampilkanPesan("GAGAL MENYIMPAN ke Google Sheets!\n\n" + pesanErr);
             }
+        }
+
+        // Nama file seperti versi desktop: Nomor Judul - Penulis - Cetakan (pakai versi latin bila ada)
+        function namaFileReview() {
+            const pilih = (latin, asli) => (latin && latin !== "-") ? latin : asli;
+            const b = currentBookInfo || {};
+            const teks = `${b.nomorUrut || ""} ${pilih(b.judul_latin, b.judul) || ""} - ${pilih(b.penulis_latin, b.penulis) || ""} - ${pilih(b.cetakan_latin, b.cetakan) || ""}`;
+            return teks.replace(/[<>:"\/\\|?*]+/g, '').replace(/\s+/g, ' ').trim().substring(0, 150).trim();
+        }
+
+        // Tahun wafat untuk dokumen (sama dengan tampilan daftar penulis)
+        function wafatUntukDokumen() {
+            const nama = currentBookInfo ? currentBookInfo.penulis : "";
+            const teks = formatWafat(ambilWafat(nama), ambilMasehi(nama));
+            return teks || "Tidak diketahui";
+        }
+
+        // Unduh review sebagai file .doc (pakai teks dan foto yang sudah tersimpan)
+        async function unduhReviewDoc() {
+            if (!currentBookInfo) return;
+            const gambarTerbenam = async (src) => {
+                if (!src) return '';
+                let sumber = src;
+                if (/^https?:/i.test(src)) {
+                    try {
+                        const r = await fetch(src);
+                        const blob = await r.blob();
+                        sumber = await new Promise((res, rej) => {
+                            const fr = new FileReader();
+                            fr.onload = () => res(fr.result);
+                            fr.onerror = rej;
+                            fr.readAsDataURL(blob);
+                        });
+                    } catch (e) { sumber = src; }
+                }
+                return `<img src="${sumber}" width="300" height="200" style="margin-right:20px;display:inline-block;">`;
+            };
+            const depan = await gambarTerbenam(currentBookInfo.fotoDepan);
+            const samping = await gambarTerbenam(currentBookInfo.fotoSamping);
+            const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Review Kitab</title><style>
+.review-body p, .review-body div { text-indent: 36px; text-align: justify; }
+.font-arab { font-family: "Traditional Arabic","Sakkal Majalla","Amiri",serif !important; font-size: 14pt; }
+.info-table { font-family: Arial, sans-serif; font-size: 14px; margin-bottom: 15px; border-collapse: collapse; }
+.info-table td { padding: 3px 8px 3px 0; vertical-align: top; }
+</style></head><body style="font-family: Arial, sans-serif;">
+<h2>Review Kitab: <span class="font-arab">${escapeHtmlPesan(currentBookInfo.judul || "")}</span></h2>
+<table class="info-table">
+<tr><td><b>Penulis</b></td><td>:</td><td class="font-arab">${escapeHtmlPesan(currentBookInfo.penulis || "")}</td></tr>
+<tr><td><b>Tahun Wafat</b></td><td>:</td><td>${escapeHtmlPesan(wafatUntukDokumen())}</td></tr>
+<tr><td><b>Cetakan</b></td><td>:</td><td class="font-arab">${escapeHtmlPesan(currentBookInfo.cetakan || "")}</td></tr>
+<tr><td><b>Bidang</b></td><td>:</td><td>${escapeHtmlPesan(currentBookInfo.bidang || "")}</td></tr>
+</table><hr>
+${depan}${samping}
+<div class="review-body" style="font-size: 14px; line-height: 1.6; margin-top: 20px;">${currentBookInfo.teksReview || ""}</div>
+</body></html>`;
+            const blob = new Blob(['﻿', html], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = namaFileReview() + '.doc';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
         }
 
         // Popup progres saat menyimpan: Menyimpan... -> Berhasil / Gagal (tidak menutup sebelum hasilnya jelas)
