@@ -883,6 +883,18 @@
             transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), color 0.2s;
         }
 
+        /* Tombol Lihat Review Kitab (seperti contoh) */
+        .btn-lihat-review { background: #f2b48f; color: #4d2207; border: none; border-radius: 999px; padding: 7px 16px; font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 0.92rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); transition: background 0.2s ease, transform 0.2s ease; }
+        .btn-lihat-review:hover { background: #eba77f; transform: translateY(-1px); }
+        .btn-lihat-review:active { transform: scale(0.97); }
+
+        /* Tab Teks / Poster dan menu titik tiga di modal review */
+        .rev-tab-btn { background: none; border: none; font-size: 1.15rem; color: var(--brown-light); padding: 4px 2px 6px; cursor: pointer; font-family: 'Segoe UI', sans-serif; border-bottom: 3px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
+        .rev-tab-btn.aktif { color: var(--brown-dark); border-bottom-color: var(--brown-dark); font-weight: 700; }
+        .menu-rev-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 12px 16px; font-family: 'Segoe UI', sans-serif; font-size: 0.98rem; color: var(--brown-dark); cursor: pointer; text-align: left; }
+        .menu-rev-item:hover { background: rgba(77, 34, 7, 0.07); }
+        .menu-rev-item i { width: 18px; text-align: center; }
+
         /* Popup lihat foto (besar) */
         .foto-viewer { max-width: min(88vw, 900px); max-height: 68vh; margin: 0 auto; overflow: auto; border-radius: 10px; }
         .foto-besar { display: block; margin: 0 auto; max-width: 100%; max-height: 68vh; width: auto; height: auto; cursor: zoom-in; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); transition: max-width 0.3s ease, max-height 0.3s ease, width 0.3s ease; }
@@ -3148,7 +3160,7 @@
                 </div>
             </div>
 
-            <div class="review-text" onclick="bukaReviewKitab()">Review Kitab</div>
+            <div style="text-align: right; margin-bottom: 8px;"><button class="btn-lihat-review" onclick="bukaReviewKitab()">Lihat Review Kitab</button></div>
             
             <div class="modal-details-box">
                 <p><strong>Wafat Penulis:</strong> <span id="modalWafat"></span></p>
@@ -3174,6 +3186,15 @@
             
             <!-- Tombol Kembali Khas Info -->
             <i class="fa-solid fa-arrow-left btn-back" style="top: 25px; left: 25px;" onclick="tutupReviewKitab()" title="Kembali"></i>
+
+            <!-- Menu titik tiga: Bagikan & Unduh .doc -->
+            <div id="menuReviewWrap" style="position: absolute; top: 22px; right: 25px; z-index: 5;">
+                <button onclick="toggleMenuReview(event)" title="Menu" style="background: none; border: none; font-size: 1.4rem; color: var(--brown-dark); cursor: pointer; padding: 4px 8px;"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <div id="menuReview" style="display: none; position: absolute; right: 0; top: 40px; min-width: 210px; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); overflow: hidden;">
+                    <button class="menu-rev-item" onclick="bagikanReview()"><i class="fa-solid fa-share-nodes"></i> Bagikan</button>
+                    <button class="menu-rev-item" onclick="tutupMenuReview(); unduhReviewDoc();"><i class="fa-solid fa-download"></i> Unduh review (.doc)</button>
+                </div>
+            </div>
             
             <!-- WADAH 2 KOLOM (KIRI & KANAN) -->
             <div class="rev-wrap" style="display: flex; gap: 30px; margin-top: 40px; flex-grow: 1; overflow: hidden;">
@@ -3217,9 +3238,16 @@
                         </table>
                     </div>
                     
+                    <!-- Tab Teks / Poster -->
+                    <div style="display: flex; justify-content: center; gap: 34px; margin-top: 14px;">
+                        <button id="tabTeksRev" class="rev-tab-btn aktif" onclick="setTabReview('teks')">Teks</button>
+                        <button id="tabPosterRev" class="rev-tab-btn" onclick="setTabReview('poster')">Poster</button>
+                    </div>
+
                     <!-- Textarea Luas (Naik ke atas, tepat di bawah tabel dan ditarik mentok bawah) -->
                     <div style="flex-grow: 1; display: flex; flex-direction: column; position: relative; margin-top: 15px; min-height: 0;">
                         
+                        <div id="panelTeks" style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0;">
                         <!-- Toolbar Editor -->
                         <div id="editorToolbar" style="display: none; flex-wrap: wrap; gap: 5px; padding: 8px 15px; background: #fcfbf9; border: 1px solid var(--border-color); border-bottom: none; border-radius: 12px 12px 0 0; align-items: center;">
                             <!-- Ganti tombol undo & redo dengan baris ini -->
@@ -3256,13 +3284,24 @@
                         <!-- Rich Text Editor (Pengganti Textarea) -->
                         <div id="teksReviewInput" contenteditable="false" style="flex-grow: 1; width: 100%; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); font-family: 'Segoe UI', sans-serif; font-size: 1.05rem; color: var(--brown-dark); line-height: 1.6; overflow-y: auto; box-sizing: border-box; background: rgba(255,255,255,0.7); outline: none;"></div>
                         
+                        </div>
+
+                        <!-- Panel Poster (1080 x 1920, dibaca atas-bawah) -->
+                        <div id="panelPoster" style="display: none; flex-direction: column; flex-grow: 1; min-height: 0; padding-bottom: 56px;">
+                            <div id="boxPosterRev" onclick="klikUploadPoster()" style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; min-height: 300px; cursor: pointer; border: 2px dashed var(--brown-light); border-radius: 12px; color: var(--brown-dark);">
+                                <i class="fa-solid fa-upload" style="font-size: 1.6rem;"></i>
+                                <span style="font-size: 0.95rem; text-align: center; line-height: 1.5; margin-top: 8px;">Upload Poster<br>1080 × 1920 px</span>
+                            </div>
+                            <div id="posterViewRev" onclick="klikUploadPoster()" title="Klik untuk mengganti poster (mode edit)" style="display: none; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; border-radius: 12px; border: 1px solid var(--border-color); background: #f9f9f9; cursor: pointer;">
+                                <img id="imgPosterRev" alt="Poster review" style="display: block; width: 100%; height: auto;">
+                            </div>
+                            <input type="file" id="inputPoster" accept="image/*" style="display: none;" onchange="pilihPosterRev(this)">
+                        </div>
+
                         <!-- TOMBOL EDIT & SIMPAN YANG SEMPAT HILANG -->
                         <div style="position: absolute; bottom: 15px; right: 15px;">
                             
                             <!-- Tombol Edit (Awalnya Muncul) -->
-                            <button id="btnUnduhReview" class="btn-bulat-ripple" onclick="unduhReviewDoc()" title="Unduh review (.doc)" style="margin-right: 8px;">
-                                <i class="fa-solid fa-download" style="font-size: 1.2rem;"></i>
-                            </button>
 
                             <button id="btnEditReview" class="btn-bulat-ripple" onclick="tundaToggleEdit()" title="Edit Review">
                                 <i class="fa-solid fa-pen" style="font-size: 1.3rem;"></i>
@@ -3818,7 +3857,9 @@ function prosesDataSheets(allSheetsData) {
           cetakan_latin: row["Penerbit/Cetakan (Latin)"] || "-",
           fotoDepan: row["depan"] || row["Depan"] || row["DEPAN"] || "",
           fotoSamping: row["samping"] || row["Samping"] || row["SAMPING"] || "",
-          teksReview: row["teks review"] || row["Teks Review"] || ""
+          teksReview: row["teks review"] || row["Teks Review"] || "",
+          posterId: row["poster review"] || row["Poster Review"] || "",
+          linkDoc: row["link review drive"] || row["Link Review Drive"] || ""
         });
       });
     });
@@ -6636,6 +6677,11 @@ async function prosesFinalSimpanUbah() {
             setPreviewBackground('boxUploadDepanRev', pathFotoDepanTemp, 'inputDepan');
             setPreviewBackground('boxUploadSampingRev', pathFotoSampingTemp, 'inputSamping');
 
+            // Reset tab ke Teks dan muat poster
+            pathPosterTemp = "";
+            setTabReview('teks');
+            muatPosterRev();
+
             // Pastikan awal buka selalu mode Terkunci
             document.getElementById('btnEditReview').style.display = 'inline-block';
             document.getElementById('btnSaveReview').style.display = 'none';
@@ -6643,6 +6689,152 @@ async function prosesFinalSimpanUbah() {
             const modal = document.getElementById('reviewModal');
             modal.style.display = 'flex';
             setTimeout(() => { modal.style.opacity = '1'; }, 10);
+        }
+
+        // ===== TAB TEKS / POSTER, POSTER, MENU, BAGIKAN =====
+        let pathPosterTemp = "";            // poster baru (belum disimpan), data URL 1080 x 1920
+        const cachePosterUrl = {};          // cache poster yang sudah diambil dari server
+
+        function setTabReview(mode) {
+            const panelTeks = document.getElementById('panelTeks');
+            const panelPoster = document.getElementById('panelPoster');
+            const tabTeks = document.getElementById('tabTeksRev');
+            const tabPoster = document.getElementById('tabPosterRev');
+            if (!panelTeks || !panelPoster) return;
+            const poster = (mode === 'poster');
+            panelTeks.style.display = poster ? 'none' : 'flex';
+            panelPoster.style.display = poster ? 'flex' : 'none';
+            tabTeks.classList.toggle('aktif', !poster);
+            tabPoster.classList.toggle('aktif', poster);
+        }
+
+        function reviewSedangEdit() {
+            const t = document.getElementById('teksReviewInput');
+            return !!t && t.getAttribute('contenteditable') === 'true';
+        }
+
+        // Tampilkan poster (data URL) atau kotak upload bila belum ada
+        function tampilPosterRev(src) {
+            const box = document.getElementById('boxPosterRev');
+            const view = document.getElementById('posterViewRev');
+            const img = document.getElementById('imgPosterRev');
+            if (!box || !view || !img) return;
+            if (src) {
+                img.src = src;
+                box.style.display = 'none';
+                view.style.display = 'block';
+            } else {
+                img.removeAttribute('src');
+                box.style.display = 'flex';
+                view.style.display = 'none';
+            }
+        }
+
+        // Ambil poster dari server (Telegram lewat Apps Script), disimpan di cache
+        async function ambilPosterUrl(posterId) {
+            if (!posterId) return "";
+            if (cachePosterUrl[posterId]) return cachePosterUrl[posterId];
+            try {
+                const r = await fetch(GAS_WEBHOOK_URL + '?poster=' + encodeURIComponent(posterId));
+                const j = await r.json();
+                if (j.status === 'sukses' && j.dataUrl) {
+                    cachePosterUrl[posterId] = j.dataUrl;
+                    return j.dataUrl;
+                }
+            } catch (e) {}
+            return "";
+        }
+
+        async function muatPosterRev() {
+            if (!currentBookInfo) return;
+            if (!currentBookInfo.posterUrl && currentBookInfo.posterId) {
+                currentBookInfo.posterUrl = await ambilPosterUrl(currentBookInfo.posterId);
+            }
+            tampilPosterRev(currentBookInfo.posterUrl || "");
+        }
+
+        function klikUploadPoster() {
+            if (!reviewSedangEdit()) {
+                tampilkanPesan('Tekan ikon edit dulu untuk mengganti poster.');
+                return;
+            }
+            document.getElementById('inputPoster').click();
+        }
+
+        // Poster selalu 1080 x 1920 px; bila rasio berbeda, sisi kosong diisi putih
+        function kompresPosterDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("Gagal membaca file poster."));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("File bukan gambar yang valid."));
+                    img.onload = () => {
+                        const W = 1080, H = 1920;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = W;
+                        canvas.height = H;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, W, H);
+                        const skala = Math.min(W / img.width, H / img.height);
+                        const w = img.width * skala, h = img.height * skala;
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.85));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function pilihPosterRev(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            try {
+                pathPosterTemp = await kompresPosterDataURL(file);
+                tampilPosterRev(pathPosterTemp);
+            } catch (err) {
+                tampilkanPesan(err.message || String(err));
+            }
+        }
+
+        function toggleMenuReview(e) {
+            if (e) e.stopPropagation();
+            const m = document.getElementById('menuReview');
+            if (m) m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+        }
+        function tutupMenuReview() {
+            const m = document.getElementById('menuReview');
+            if (m) m.style.display = 'none';
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#menuReviewWrap')) tutupMenuReview();
+        });
+
+        // Bagikan: lewat fitur bagikan perangkat, atau salin tautan bila tidak tersedia
+        async function bagikanReview() {
+            tutupMenuReview();
+            if (!currentBookInfo) return;
+            const url = currentBookInfo.linkDoc || window.location.href;
+            const data = { title: 'Review Kitab: ' + currentBookInfo.judul, text: currentBookInfo.judul + ' - ' + currentBookInfo.penulis, url: url };
+            if (navigator.share) {
+                try {
+                    await navigator.share(data);
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                }
+            }
+            try {
+                await navigator.clipboard.writeText(url);
+                tampilkanPesan('Tautan review sudah disalin.', 'success');
+            } catch (e) {
+                tampilkanPesan('Tautan: ' + url);
+            }
         }
 
         // Apakah ada tulisan/foto yang belum disimpan di modal review
@@ -6654,7 +6846,7 @@ async function prosesFinalSimpanUbah() {
             let adaTeks = (teksSaatIni !== teksAsli);
             let adaFotoDepan = (pathFotoDepanTemp && pathFotoDepanTemp !== (currentBookInfo.fotoDepan || ""));
             let adaFotoSamping = (pathFotoSampingTemp && pathFotoSampingTemp !== (currentBookInfo.fotoSamping || ""));
-            return adaTeks || !!adaFotoDepan || !!adaFotoSamping;
+            return adaTeks || !!adaFotoDepan || !!adaFotoSamping || !!pathPosterTemp;
         }
 
         // Kunci editor (idempotent: aman dipanggil walau sudah terkunci)
@@ -6682,6 +6874,8 @@ async function prosesFinalSimpanUbah() {
             pathFotoSampingTemp = currentBookInfo.fotoSamping || "";
             setPreviewBackground('boxUploadDepanRev', pathFotoDepanTemp, 'inputDepan');
             setPreviewBackground('boxUploadSampingRev', pathFotoSampingTemp, 'inputSamping');
+            pathPosterTemp = "";
+            muatPosterRev();
             kunciEditReview();
         }
 
@@ -7037,6 +7231,7 @@ async function prosesFinalSimpanUbah() {
             let adaPerubahanTeks = (teksBaru !== (currentBookInfo.teksReview || ""));
             let adaFotoDepanBaru = (pathFotoDepanTemp && pathFotoDepanTemp !== (currentBookInfo.fotoDepan || ""));
             let adaFotoSampingBaru = (pathFotoSampingTemp && pathFotoSampingTemp !== (currentBookInfo.fotoSamping || ""));
+            let adaPosterBaru = !!pathPosterTemp;
 
             const kembalikanUI = () => {
                 let btnEdit = document.getElementById('btnEditReview');
@@ -7052,7 +7247,7 @@ async function prosesFinalSimpanUbah() {
             };
 
             // Tidak ada yang berubah -> langsung tutup mode edit
-            if (!adaPerubahanTeks && !adaFotoDepanBaru && !adaFotoSampingBaru) {
+            if (!adaPerubahanTeks && !adaFotoDepanBaru && !adaFotoSampingBaru && !adaPosterBaru) {
                 kembalikanUI();
                 return;
             }
@@ -7076,6 +7271,7 @@ async function prosesFinalSimpanUbah() {
                         wafatTeks: wafatUntukDokumen(),
                         fotoDepan: finalPathDepan,
                         fotoSamping: finalPathSamping,
+                        posterDataUrl: pathPosterTemp || "",
                         teksReview: teksBaru
                     }),
                     new Promise((_, tolak) => setTimeout(() => tolak(new Error("Waktu tunggu habis (lebih dari 60 detik). Koneksi mungkin lambat atau server sedang sibuk.")), 60000))
@@ -7086,6 +7282,12 @@ async function prosesFinalSimpanUbah() {
                 currentBookInfo.fotoSamping = (hasil && hasil.fotoSampingUrl) || finalPathSamping;
                 pathFotoDepanTemp = currentBookInfo.fotoDepan;
                 pathFotoSampingTemp = currentBookInfo.fotoSamping;
+                if (hasil && hasil.posterId) currentBookInfo.posterId = hasil.posterId;
+                if (pathPosterTemp) {
+                    currentBookInfo.posterUrl = pathPosterTemp;
+                    pathPosterTemp = "";
+                }
+                if (hasil && hasil.docUrl) currentBookInfo.linkDoc = hasil.docUrl;
 
                 kembalikanUI();
                 const catatanServer = (hasil && hasil.peringatan) ? " Catatan: " + hasil.peringatan : "";
@@ -7133,6 +7335,8 @@ async function prosesFinalSimpanUbah() {
                 }
                 return `<img src="${sumber}" width="300" height="200" style="margin-right:20px;display:inline-block;">`;
             };
+            const posterSrc = currentBookInfo.posterUrl || await ambilPosterUrl(currentBookInfo.posterId);
+            const posterHtml = posterSrc ? `<p><img src="${posterSrc}" width="360" style="display:block;"></p>` : '';
             const depan = await gambarTerbenam(currentBookInfo.fotoDepan);
             const samping = await gambarTerbenam(currentBookInfo.fotoSamping);
             const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
@@ -7151,6 +7355,7 @@ async function prosesFinalSimpanUbah() {
 </table><hr>
 ${depan}${samping}
 <div class="review-body" style="font-size: 14px; line-height: 1.6; margin-top: 20px;">${currentBookInfo.teksReview || ""}</div>
+${posterHtml}
 </body></html>`;
             const blob = new Blob(['﻿', html], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
