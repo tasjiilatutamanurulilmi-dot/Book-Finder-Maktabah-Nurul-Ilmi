@@ -884,9 +884,8 @@
         }
 
         /* Tombol Lihat Review Kitab (seperti contoh) */
-        .btn-lihat-review { background: #f2b48f; color: #4d2207; border: none; border-radius: 999px; padding: 7px 16px; font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 0.92rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); transition: background 0.2s ease, transform 0.2s ease; }
-        .btn-lihat-review:hover { background: #eba77f; transform: translateY(-1px); }
-        .btn-lihat-review:active { transform: scale(0.97); }
+        .btn-lihat-review { position: relative; overflow: hidden; background: #e3c4a3; color: #4d2207; border: none; border-radius: 10px; padding: 8px 18px; font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer; box-shadow: none; transition: background-color 0.25s ease, color 0.25s ease; }
+        .btn-lihat-review:hover { background: #4d2207; color: #ffffff; }
 
         /* Tab Teks / Poster dan menu titik tiga di modal review */
         .rev-tab-btn { background: none; border: none; font-size: 1.15rem; color: var(--brown-light); padding: 4px 2px 6px; cursor: pointer; font-family: 'Segoe UI', sans-serif; border-bottom: 3px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
@@ -3403,7 +3402,7 @@
                 circle.classList.add('ripple');
 
                 // 4. Deteksi Warna Tombol & Elemen
-                if (target.classList.contains('btn-masuk') || target.classList.contains('btn-ris') || target.classList.contains('btn-ekspor-ris') || target.classList.contains('btn-tele-biasa')) {
+                if (target.classList.contains('btn-masuk') || target.classList.contains('btn-ris') || target.classList.contains('btn-ekspor-ris') || target.classList.contains('btn-tele-biasa') || target.classList.contains('btn-lihat-review')) {
                     circle.classList.add('ripple-dark'); // Gelombang transparan gelap untuk menyesuaikan warna tombol
                 } else if (target.classList.contains('sidebar-trigger') || target.classList.contains('search-mode-selected')) {
                     circle.classList.add('ripple-blue'); // Gelombang biru lembut untuk elemen bernuansa biru
