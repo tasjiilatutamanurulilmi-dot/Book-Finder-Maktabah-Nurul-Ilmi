@@ -885,7 +885,9 @@
 
         /* Tombol Lihat Review Kitab (seperti contoh) */
         .btn-lihat-review { position: relative; overflow: hidden; background: #e3c4a3; color: #4d2207; border: none; border-radius: 10px; padding: 8px 18px; font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer; box-shadow: none; transition: background-color 0.25s ease, color 0.25s ease; }
-        .btn-lihat-review:hover { background: #4d2207; color: #ffffff; }
+        .btn-lihat-review:hover { background: #9c6b43; color: #ffffff; }
+        /* Ripple terang di atas hover cokelat supaya kontras jelas */
+        .btn-lihat-review .ripple { background-color: rgba(255, 240, 220, 0.45) !important; }
 
         /* Tab Teks / Poster dan menu titik tiga di modal review */
         .rev-tab-btn { background: none; border: none; font-size: 1.15rem; color: var(--brown-light); padding: 4px 2px 6px; cursor: pointer; font-family: 'Segoe UI', sans-serif; border-bottom: 3px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
@@ -893,6 +895,10 @@
         .menu-rev-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 12px 16px; font-family: 'Segoe UI', sans-serif; font-size: 0.98rem; color: var(--brown-dark); cursor: pointer; text-align: left; }
         .menu-rev-item:hover { background: rgba(77, 34, 7, 0.07); }
         .menu-rev-item i { width: 18px; text-align: center; }
+        .menu-rev-item .ico-rev { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .menu-rev-item .ico-unduh { width: 18px; height: 21px; }
+        /* Tombol titik tiga dibuat bulat agar ripple-nya membulat seperti tombol back */
+        .btn-menu-rev { position: relative; overflow: hidden; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: none; font-size: 1.4rem; color: var(--brown-dark); cursor: pointer; }
 
         /* Popup lihat foto (besar) */
         .foto-viewer { max-width: min(88vw, 900px); max-height: 68vh; margin: 0 auto; overflow: auto; border-radius: 10px; }
@@ -1513,11 +1519,19 @@
             transition: all 0.3s ease;
             transform-origin: center;
             border-radius: 50%;
+            position: relative;
         }
 
+        /* Hover & klik sama persis dengan silang popup (.close-btn) */
         .close-sidebar-btn:hover {
             color: var(--brown-light);
-            transform: scale(1.15) rotate(90deg); /* Tambahan estetika: Ikon X berputar saat disentuh */
+            transform: scale(1.35);
+        }
+
+        .close-sidebar-btn:active {
+            color: var(--brown-dark);
+            transform: scale(1.1) rotate(180deg);
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), color 0.2s;
         }
 
         /* Class untuk mengunci scroll background saat Sidebar terbuka */
@@ -3188,10 +3202,10 @@
 
             <!-- Menu titik tiga: Bagikan & Unduh .doc -->
             <div id="menuReviewWrap" style="position: absolute; top: 22px; right: 25px; z-index: 5;">
-                <button onclick="toggleMenuReview(event)" title="Menu" style="background: none; border: none; font-size: 1.4rem; color: var(--brown-dark); cursor: pointer; padding: 4px 8px;"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <button class="btn-menu-rev" onclick="toggleMenuReview(event)" title="Menu"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 <div id="menuReview" style="display: none; position: absolute; right: 0; top: 40px; min-width: 210px; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); overflow: hidden;">
-                    <button class="menu-rev-item" onclick="bagikanReview()"><i class="fa-solid fa-share-nodes"></i> Bagikan</button>
-                    <button class="menu-rev-item" onclick="tutupMenuReview(); unduhReviewDoc();"><i class="fa-solid fa-download"></i> Unduh review (.doc)</button>
+                    <button class="menu-rev-item" onclick="bagikanReview()"><svg class="ico-rev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg> Bagikan</button>
+                    <button class="menu-rev-item" onclick="tutupMenuReview(); unduhReviewDoc();"><svg class="ico-rev ico-unduh" viewBox="0 0 18 21" aria-hidden="true"><path d="M9 4v9.5" stroke-width="2"/><path d="M4.8 9.6L9 13.8l4.2-4.2" stroke-width="2"/><path d="M2 17.5h14" stroke-width="1.2"/></svg> Unduh review (.doc)</button>
                 </div>
             </div>
             
@@ -3374,7 +3388,7 @@
         document.addEventListener('pointerdown', function (e) {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             // 1. Daftar class elemen yang akan mendapatkan efek Ripple saat diklik
-            const target = e.target.closest('.nav-item, .home-card, .etalase-box, button, .btn-ris, .btn-ekspor-ris, .btn-upload-auto, .sort-tab, .etalase-tab, .side-item, .accordion-header, .result-table tbody td, .close-btn, .btn-back, .btn-back-info, .sidebar-trigger, .mode-option, .dropdown-header, .btn-tele-biasa, .item-kitab-grup, .search-mode-selected, .penulis-item');
+            const target = e.target.closest('.nav-item, .home-card, .etalase-box, button, .btn-ris, .btn-ekspor-ris, .btn-upload-auto, .sort-tab, .etalase-tab, .side-item, .accordion-header, .result-table tbody td, .close-btn, .close-sidebar-btn, .btn-back, .btn-back-info, .sidebar-trigger, .mode-option, .dropdown-header, .btn-tele-biasa, .item-kitab-grup, .search-mode-selected, .penulis-item');
 
             if (target) {
                 // 2. Persiapan Elemen: Harus relative agar gelombang tidak bocor ke seluruh layar
@@ -4934,25 +4948,6 @@ if (sortPenulisSaatIni === 'wafat') {
         let currentGroupBooks = [];
 
         // Fungsi mengubah teks Arab jadi Latin (Standar Sederhana)
-        function arabKeLatin(text) {
-            if (!text || text === "-") return "-";
-            const map = {
-                'ا':'a', 'ب':'b', 'ت':'t', 'ث':'ts', 'ج':'j', 'ح':'h', 'خ':'kh',
-                'د':'d', 'ذ':'dz', 'ر':'r', 'ز':'z', 'س':'s', 'ش':'sy', 'ص':'sh',
-                'ض':'dh', 'ط':'th', 'ظ':'zh', 'ع':'`', 'غ':'gh', 'ف':'f', 'ق':'q',
-                'ك':'k', 'ل':'l', 'م':'m', 'ن':'n', 'ه':'h', 'و':'w', 'ي':'y',
-                'ة':'ah', 'ى':'a', 'آ':'a', 'إ':'i', 'أ':'a', 'ؤ':'u', 'ئ':'i', 'ء':'\''
-            };
-            let noHarakat = text.replace(/[\u0617-\u061A\u064B-\u0652]/g, ''); // Buang harakat
-            let result = '';
-            for(let i=0; i<noHarakat.length; i++) {
-                let char = noHarakat[i];
-                result += map[char] || char; 
-            }
-            // Karena tanpa harakat huruf vokal (a,i,u) sering hilang, ini adalah konversi literal. 
-            // Nanti di Mendeley/Zotero tinggal disempurnakan sedikit huruf vokalnya.
-            return result.replace(/\s+/g, ' ').trim(); 
-        }
 
         // Fungsi membuka pop-up kelompok (Daftar Kitab)
         function bukaGrup(tipe, namaAsli) {
@@ -5472,11 +5467,6 @@ if (sortPenulisSaatIni === 'wafat') {
         }
 
         // ================= KONTROL MODAL ADMIN TABEL =================
-        function bukaModalAdminTabel(jenis) {
-            let idModal = jenis === 'pinjam' ? 'modalPinjamKitab' : 'modalUbahKitab';
-            document.getElementById(idModal).style.display = 'flex';
-            setTimeout(() => document.getElementById(idModal).style.opacity = '1', 10);
-        }
 
         function tutupModalAdminTabel(jenis) {
             let idModal = jenis === 'pinjam' ? 'modalPinjamKitab' : 'modalUbahKitab';
@@ -6387,14 +6377,6 @@ async function prosesFinalSimpanUbah() {
         }
 
         // Fungsi manual untuk mengganti nama ustadz dengan klik ikon pensil
-        function ubahNamaUstadzManual() {
-            let namaLama = document.getElementById('teksNamaUstadzUbah').innerText;
-            let namaBaru = prompt("Ubah Nama Ustadz:", namaLama);
-            if (namaBaru && namaBaru.trim() !== "") {
-                document.getElementById('teksNamaUstadzUbah').innerText = namaBaru.trim();
-                rekamRiwayatUbah(); // <-- Rekam
-            }
-        }
 
         // ==========================================
         // FUNGSI KONFIRMASI COPOT JILID LAMA (MODAL KUSTOM)
@@ -7005,17 +6987,6 @@ async function prosesFinalSimpanUbah() {
         }
 
         // Fungsi Teks Arab Kanan ke Kiri
-        function toggleRTL() {
-            let editor = document.getElementById('teksReviewInput');
-            if (editor.getAttribute('dir') === 'rtl') {
-                editor.setAttribute('dir', 'ltr');
-                editor.classList.remove('font-arab');
-            } else {
-                editor.setAttribute('dir', 'rtl');
-                editor.classList.add('font-arab');
-            }
-            editor.focus();
-        }
 
         // Tangkap Tombol TAB untuk Indentasi (Setara 0.6cm)
         document.addEventListener('keydown', function(e) {
@@ -7795,10 +7766,6 @@ function lompatCepatDariTabel(jenis, nilaiUtama, judulKitab, nomorUrut, nilaiLen
     }
 }
 
-function filterTahunWafatCepat() {
-    // Cukup panggil ulang fungsi render utama, biar dia yang memproses semuanya!
-    renderDaftarPenulis();
-}
 
         // HP: geser bar tab supaya tab yang aktif selalu terlihat
         function gulirTabAktif() {
