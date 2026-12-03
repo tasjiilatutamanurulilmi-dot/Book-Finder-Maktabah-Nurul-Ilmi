@@ -890,13 +890,21 @@
         .btn-lihat-review .ripple { background-color: rgba(255, 240, 220, 0.45) !important; }
 
         /* Tab Teks / Poster dan menu titik tiga di modal review */
-        .rev-tab-btn { background: none; border: none; font-size: 1.15rem; color: var(--brown-light); padding: 4px 2px 6px; cursor: pointer; font-family: 'Segoe UI', sans-serif; border-bottom: 3px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
+        .rev-tab-btn { background: none; border: none; font-size: 1.15rem; color: var(--brown-light); padding: 2px 18px 4px; cursor: pointer; font-family: 'Segoe UI', sans-serif; border-bottom: 3px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
         .rev-tab-btn.aktif { color: var(--brown-dark); border-bottom-color: var(--brown-dark); font-weight: 700; }
         .menu-rev-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 12px 16px; font-family: 'Segoe UI', sans-serif; font-size: 0.98rem; color: var(--brown-dark); cursor: pointer; text-align: left; }
         .menu-rev-item:hover { background: rgba(77, 34, 7, 0.07); }
         .menu-rev-item i { width: 18px; text-align: center; }
         .menu-rev-item .ico-rev { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         .menu-rev-item .ico-unduh { width: 18px; height: 21px; }
+        .rev-judul-header { position: absolute; top: 24px; left: 66px; font-family: 'Segoe UI', sans-serif; font-size: 1.6rem; font-weight: 600; color: var(--brown-dark); line-height: 1.2; pointer-events: none; }
+        .rev-box-foto { width: 180px; height: 188px; padding: 10px; box-sizing: border-box; }
+        .btn-unduh-review svg { width: 20px; height: 21px; fill: none; stroke: var(--brown-dark); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        @media (max-width: 768px), (max-height: 520px) {
+            .rev-atas { flex-direction: column !important; gap: 12px !important; }
+            .rev-judul-header { font-size: 1.2rem; top: 18px; left: 56px; }
+            .rev-box-foto { width: auto; height: 96px; }
+        }
         /* Tombol titik tiga dibuat bulat agar ripple-nya membulat seperti tombol back */
         .btn-menu-rev { position: relative; overflow: hidden; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: none; font-size: 1.4rem; color: var(--brown-dark); cursor: pointer; }
 
@@ -3194,32 +3202,35 @@
 
     <!-- POPUP MODAL REVIEW KITAB BARU -->
     <div id="reviewModal" class="modal-overlay" style="z-index: 3000;">
-        <!-- KUNCI LUAS: Modal ditarik jadi 950px dan tingginya 88% layar (88vh) -->
-        <div class="modal-content rev-content font-serif" style="width: 90%; max-width: 950px; height: 88vh; padding: 30px 40px 25px 40px; position: relative; display: flex; flex-direction: column; text-align: left;">
+        <!-- Modal 950px, tinggi 94% layar -->
+        <div class="modal-content rev-content font-serif" style="width: 90%; max-width: 950px; height: 94vh; padding: 30px 40px 25px 40px; position: relative; display: flex; flex-direction: column; text-align: left;">
             
             <!-- Tombol Kembali Khas Info -->
             <i class="fa-solid fa-arrow-left btn-back" style="top: 25px; left: 25px;" onclick="tutupReviewKitab()" title="Kembali"></i>
 
-            <!-- Menu titik tiga: Bagikan & Unduh .doc -->
+            <!-- Judul di samping tombol kembali -->
+            <div class="rev-judul-header">Review Kitab</div>
+
+            <!-- Menu titik tiga: Bagikan, Unduh .doc & Report -->
             <div id="menuReviewWrap" style="position: absolute; top: 22px; right: 25px; z-index: 5;">
                 <button class="btn-menu-rev" onclick="toggleMenuReview(event)" title="Menu"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                <div id="menuReview" style="display: none; position: absolute; right: 0; top: 40px; min-width: 210px; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); overflow: hidden;">
+                <div id="menuReview" style="display: none; position: absolute; right: 0; top: 40px; min-width: 240px; white-space: nowrap; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); overflow: hidden;">
                     <button class="menu-rev-item" onclick="bagikanReview()"><svg class="ico-rev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/></svg> Bagikan</button>
                     <button class="menu-rev-item" onclick="tutupMenuReview(); unduhReviewDoc();"><svg class="ico-rev ico-unduh" viewBox="0 0 18 21" aria-hidden="true"><path d="M9 4v9.5" stroke-width="2"/><path d="M4.8 9.6L9 13.8l4.2-4.2" stroke-width="2"/><path d="M2 17.5h14" stroke-width="1.2"/></svg> Unduh review (.doc)</button>
+                    <button class="menu-rev-item" onclick="tutupMenuReview(); laporReview();"><svg class="ico-rev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> Report</button>
                 </div>
             </div>
-            
-            <!-- WADAH 2 KOLOM (KIRI & KANAN) -->
-            <div class="rev-wrap" style="display: flex; gap: 30px; margin-top: 40px; flex-grow: 1; overflow: hidden;">
-                
-                <!-- KOLOM KIRI: Tabel Info & Textarea -->
-                <div class="rev-kiri" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;">
-                    
-                    <!-- Tabel Info -->
+
+            <!-- WADAH UTAMA: bagian atas (info + foto), lalu tab, lalu teks/poster -->
+            <div class="rev-wrap" style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0; margin-top: 40px; overflow: hidden;">
+
+                <div class="rev-atas" style="display: flex; gap: 30px; align-items: flex-start;">
+                    <!-- Kiri: tabel info -->
+                    <div class="rev-kiri" style="flex-grow: 1; min-width: 0;">
                     <div class="rev-info" style="font-family: 'Segoe UI', sans-serif; font-size: 1.1rem; color: var(--brown-dark);">
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
-                                <td style="width: 120px; font-weight: 700; padding: 4px 0;">Kitab</td>
+                                <td style="width: 120px; font-weight: 700; padding: 4px 0;">Judul</td>
                                 <td style="width: 20px; font-weight: 700;">:</td>
                                 <td id="revJudul" class="font-arab" style="font-size: 1.45rem; font-weight:bold;"></td>
                             </tr>
@@ -3250,17 +3261,33 @@
                             </tr>
                         </table>
                     </div>
-                    
-                    <!-- Tab Teks / Poster -->
-                    <div style="display: flex; justify-content: center; gap: 34px; margin-top: 14px;">
-                        <button id="tabTeksRev" class="rev-tab-btn aktif" onclick="setTabReview('teks')">Teks</button>
-                        <button id="tabPosterRev" class="rev-tab-btn" onclick="setTabReview('poster')">Poster</button>
                     </div>
 
-                    <!-- Textarea Luas (Naik ke atas, tepat di bawah tabel dan ditarik mentok bawah) -->
-                    <div style="flex-grow: 1; display: flex; flex-direction: column; position: relative; margin-top: 15px; min-height: 0;">
-                        
-                        <div id="panelTeks" style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0;">
+                    <!-- Kanan: dua foto berdampingan -->
+                    <div class="rev-kanan" style="display: flex; gap: 16px; flex-shrink: 0;">
+                        <div class="btn-upload-auto rev-box-foto" id="boxUploadDepanRev">
+                            <i class="fa-solid fa-upload" style="font-size: 1.4rem;"></i>
+                            <span style="font-size: 0.85rem; text-align: center; line-height: 1.4; margin-top: 5px;">Upload<br>Tampak Depan</span>
+                        </div>
+                        <div class="btn-upload-auto rev-box-foto" id="boxUploadSampingRev">
+                            <i class="fa-solid fa-upload" style="font-size: 1.4rem;"></i>
+                            <span style="font-size: 0.85rem; text-align: center; line-height: 1.4; margin-top: 5px;">Upload<br>Tampak Samping</span>
+                        </div>
+                        <input type="file" id="inputDepan" accept="image/*" style="display: none;" onchange="previewGambarSync(this, 'depan')">
+                        <input type="file" id="inputSamping" accept="image/*" style="display: none;" onchange="previewGambarSync(this, 'samping')">
+                    </div>
+                </div>
+
+                <!-- Tab Teks / Poster -->
+                <div class="rev-tabs" style="display: flex; justify-content: center; gap: 18px; margin-top: 12px;">
+                    <button id="tabTeksRev" class="rev-tab-btn aktif" onclick="setTabReview('teks')">Teks</button>
+                    <button id="tabPosterRev" class="rev-tab-btn" onclick="setTabReview('poster')">Poster</button>
+                </div>
+
+                <!-- Area isi: teks (lebar penuh) atau poster -->
+                <div class="rev-panel" style="flex-grow: 1; min-height: 0; position: relative; display: flex; flex-direction: column; margin-top: 6px;">
+
+                    <div id="panelTeks" style="display: flex; flex-direction: column; flex-grow: 1; min-height: 0;">
                         <!-- Toolbar Editor -->
                         <div id="editorToolbar" style="display: none; flex-wrap: wrap; gap: 5px; padding: 8px 15px; background: #fcfbf9; border: 1px solid var(--border-color); border-bottom: none; border-radius: 12px 12px 0 0; align-items: center;">
                             <!-- Ganti tombol undo & redo dengan baris ini -->
@@ -3296,53 +3323,33 @@
                         
                         <!-- Rich Text Editor (Pengganti Textarea) -->
                         <div id="teksReviewInput" contenteditable="false" style="flex-grow: 1; width: 100%; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); font-family: 'Segoe UI', sans-serif; font-size: 1.05rem; color: var(--brown-dark); line-height: 1.6; overflow-y: auto; box-sizing: border-box; background: rgba(255,255,255,0.7); outline: none;"></div>
-                        
-                        </div>
-
-                        <!-- Panel Poster (1080 x 1920, dibaca atas-bawah) -->
-                        <div id="panelPoster" style="display: none; flex-direction: column; flex-grow: 1; min-height: 0; padding-bottom: 56px;">
-                            <div id="boxPosterRev" onclick="klikUploadPoster()" style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; min-height: 300px; cursor: pointer; border: 2px dashed var(--brown-light); border-radius: 12px; color: var(--brown-dark);">
-                                <i class="fa-solid fa-upload" style="font-size: 1.6rem;"></i>
-                                <span style="font-size: 0.95rem; text-align: center; line-height: 1.5; margin-top: 8px;">Upload Poster<br>1080 × 1920 px</span>
-                            </div>
-                            <div id="posterViewRev" onclick="klikUploadPoster()" title="Klik untuk mengganti poster (mode edit)" style="display: none; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; border-radius: 12px; border: 1px solid var(--border-color); background: #f9f9f9; cursor: pointer;">
-                                <img id="imgPosterRev" alt="Poster review" style="display: block; width: 100%; height: auto;">
-                            </div>
-                            <input type="file" id="inputPoster" accept="image/*" style="display: none;" onchange="pilihPosterRev(this)">
-                        </div>
-
-                        <!-- TOMBOL EDIT & SIMPAN YANG SEMPAT HILANG -->
-                        <div style="position: absolute; bottom: 15px; right: 15px;">
-                            
-                            <!-- Tombol Edit (Awalnya Muncul) -->
-
-                            <button id="btnEditReview" class="btn-bulat-ripple" onclick="tundaToggleEdit()" title="Edit Review">
-                                <i class="fa-solid fa-pen" style="font-size: 1.3rem;"></i>
-                            </button>
-                            
-                            <!-- Tombol Simpan (Awalnya Sembunyi) -->
-                            <button id="btnSaveReview" class="btn-bulat-ripple" style="display: none;" onclick="tundaSimpanReview()" title="Simpan Data">
-                                <i class="fa-solid fa-check" style="font-size: 1.6rem; color: #27ae60;"></i>
-                            </button>
-                            
-                        </div>
-
                     </div>
-                </div>
-                
-                <!-- KOLOM KANAN: Gambar -->
-                <div class="rev-kanan" style="display: flex; flex-direction: column; gap: 15px; flex-shrink: 0; width: 180px;">
-                    <div class="btn-upload-auto" id="boxUploadDepanRev" style="padding: 10px;">
-                        <i class="fa-solid fa-upload" style="font-size: 1.4rem;"></i>
-                        <span style="font-size: 0.85rem; text-align: center; line-height: 1.4; margin-top: 5px;">Upload<br>Tampak Depan</span>
+
+                    <!-- Panel Poster: klik seperti upload foto (tanpa tombol edit/unduh) -->
+                    <div id="panelPoster" style="display: none; flex-direction: column; flex-grow: 1; min-height: 0;">
+                        <div id="boxPosterRev" class="btn-upload-auto" onclick="klikUploadPoster()" style="flex-grow: 1; min-height: 300px;">
+                            <i class="fa-solid fa-upload" style="font-size: 1.4rem;"></i>
+                            <span style="font-size: 0.85rem; text-align: center; line-height: 1.4; margin-top: 5px;">Upload<br>Poster 1080 × 1920</span>
+                        </div>
+                        <div id="posterViewRev" onclick="klikUploadPoster()" title="Klik untuk mengganti atau melihat poster" style="display: none; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; border-radius: 12px; border: 1px solid var(--border-color); background: #f9f9f9; cursor: pointer;">
+                            <img id="imgPosterRev" alt="Poster review" style="display: block; width: 100%; height: auto;">
+                        </div>
+                        <input type="file" id="inputPoster" accept="image/*" style="display: none;" onchange="pilihPosterRev(this)">
                     </div>
-                    <div class="btn-upload-auto" id="boxUploadSampingRev" style="padding: 10px;">
-                        <i class="fa-solid fa-upload" style="font-size: 1.4rem;"></i>
-                        <span style="font-size: 0.85rem; text-align: center; line-height: 1.4; margin-top: 5px;">Upload<br>Tampak Samping</span>
+
+                    <!-- Tombol di pojok kanan bawah area teks: unduh, edit, simpan -->
+                    <div id="tombolTeksRev" style="position: absolute; bottom: 15px; right: 15px; display: flex; gap: 12px; align-items: center;">
+                        <button id="btnUnduhReview" class="btn-bulat-ripple btn-unduh-review" onclick="unduhReviewDoc()" title="Unduh review (.doc)">
+                            <svg viewBox="0 0 18 21" aria-hidden="true"><path d="M9 4v9.5" stroke-width="2"/><path d="M4.8 9.6L9 13.8l4.2-4.2" stroke-width="2"/><path d="M2 17.5h14" stroke-width="1.2"/></svg>
+                        </button>
+                        <button id="btnEditReview" class="btn-bulat-ripple" onclick="tundaToggleEdit()" title="Edit Review">
+                            <i class="fa-solid fa-pen" style="font-size: 1.3rem;"></i>
+                        </button>
+                        <button id="btnSaveReview" class="btn-bulat-ripple" style="display: none;" onclick="tundaSimpanReview()" title="Simpan Data">
+                            <i class="fa-solid fa-check" style="font-size: 1.6rem; color: #27ae60;"></i>
+                        </button>
                     </div>
-                    
-                    <input type="file" id="inputDepan" accept="image/*" style="display: none;" onchange="previewGambarSync(this, 'depan')">
-                    <input type="file" id="inputSamping" accept="image/*" style="display: none;" onchange="previewGambarSync(this, 'samping')">
+
                 </div>
             </div>
         </div>
@@ -6687,11 +6694,8 @@ async function prosesFinalSimpanUbah() {
             panelPoster.style.display = poster ? 'flex' : 'none';
             tabTeks.classList.toggle('aktif', !poster);
             tabPoster.classList.toggle('aktif', poster);
-        }
-
-        function reviewSedangEdit() {
-            const t = document.getElementById('teksReviewInput');
-            return !!t && t.getAttribute('contenteditable') === 'true';
+            const tomb = document.getElementById('tombolTeksRev');
+            if (tomb) tomb.style.display = poster ? 'none' : 'flex';
         }
 
         // Tampilkan poster (data URL) atau kotak upload bila belum ada
@@ -6735,11 +6739,33 @@ async function prosesFinalSimpanUbah() {
         }
 
         function klikUploadPoster() {
-            if (!reviewSedangEdit()) {
-                tampilkanPesan('Tekan ikon edit dulu untuk mengganti poster.');
-                return;
-            }
-            document.getElementById('inputPoster').click();
+            const posterAda = pathPosterTemp || (currentBookInfo && currentBookInfo.posterUrl) || "";
+            const input = document.getElementById('inputPoster');
+            if (!posterAda) { input.click(); return; }
+            Swal.fire({
+                title: 'Poster sudah ada',
+                text: 'Ganti poster, atau lihat poster yang sekarang?',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: 'Ganti poster',
+                denyButtonText: 'Lihat poster',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#4d2207',
+                denyButtonColor: '#3085d6',
+                cancelButtonColor: '#6c757d'
+            }).then((r) => {
+                if (r.isConfirmed) input.click();
+                else if (r.isDenied) {
+                    Swal.fire({
+                        imageUrl: posterAda,
+                        imageHeight: 520,
+                        imageAlt: 'Poster review',
+                        showConfirmButton: false,
+                        showCloseButton: true
+                    });
+                }
+            });
         }
 
         // Poster selalu 1080 x 1920 px; bila rasio berbeda, sisi kosong diisi putih
@@ -6775,12 +6801,67 @@ async function prosesFinalSimpanUbah() {
             const file = input.files && input.files[0];
             input.value = '';
             if (!file) return;
+            let dataUrl;
             try {
-                pathPosterTemp = await kompresPosterDataURL(file);
-                tampilPosterRev(pathPosterTemp);
+                dataUrl = await kompresPosterDataURL(file);
             } catch (err) {
                 tampilkanPesan(err.message || String(err));
+                return;
             }
+            const hasil = await Swal.fire({
+                title: 'Simpan poster ini?',
+                text: 'Pilih Simpan, Jangan simpan, atau Batal.',
+                imageUrl: dataUrl,
+                imageHeight: 320,
+                imageAlt: 'Poster yang dipilih',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: 'Simpan',
+                denyButtonText: 'Jangan simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#4d2207',
+                denyButtonColor: '#d33',
+                cancelButtonColor: '#6c757d'
+            });
+            // Jangan simpan: poster baru dibuang, poster lama tetap
+            if (hasil.isDenied) return;
+
+            pathPosterTemp = dataUrl;
+            tampilPosterRev(dataUrl);
+
+            if (hasil.isConfirmed) {
+                await simpanReviewKitab(false);
+            } else {
+                // Batal: poster tetap sebagai perubahan belum disimpan, editor dibuka agar bisa disimpan
+                const txtReview = document.getElementById('teksReviewInput');
+                if (txtReview && txtReview.getAttribute('contenteditable') === 'false') toggleEditReview();
+            }
+        }
+
+        // Report: tulis alasan, lalu bagikan lewat fitur bagikan perangkat (atau salin)
+        async function laporReview() {
+            if (!currentBookInfo) return;
+            const r = await Swal.fire({
+                title: 'Report review',
+                input: 'textarea',
+                inputLabel: 'Tulis alasan laporan',
+                inputPlaceholder: 'Contoh: teks tidak sesuai dengan kitab...',
+                showCancelButton: true,
+                confirmButtonText: 'Kirim',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#4d2207',
+                cancelButtonColor: '#6c757d'
+            });
+            if (!r.isConfirmed || !r.value || !r.value.trim()) return;
+            const teks = 'Report review kitab: ' + (currentBookInfo.judul || '-') + '\n' + r.value.trim();
+            try {
+                if (navigator.share) {
+                    await navigator.share({ text: teks });
+                } else {
+                    await navigator.clipboard.writeText(teks);
+                    tampilkanPesan('Laporan disalin. Tempel ke pesan yang Anda kirim.');
+                }
+            } catch (e) {}
         }
 
         function toggleMenuReview(e) {
