@@ -891,18 +891,22 @@
 
         /* Tab Teks / Poster dan menu titik tiga di modal review */
         .rev-tab-btn { background: none; border: none; font-size: 1.15rem; color: var(--brown-light); padding: 2px 18px 4px; cursor: pointer; font-family: 'Segoe UI', sans-serif; border-bottom: 3px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
-        .rev-tab-btn.aktif { color: var(--brown-dark); border-bottom-color: var(--brown-dark); font-weight: 700; }
+        .rev-tab-btn.aktif { color: var(--brown-dark); font-weight: 700; }
+        .rev-tabs { position: relative; }
+        .rev-tab-garis { position: absolute; bottom: 0; left: 0; width: 0; height: 3px; border-radius: 3px; background: var(--brown-dark); pointer-events: none; transition: left 0.35s cubic-bezier(0.25, 1, 0.5, 1), width 0.35s cubic-bezier(0.25, 1, 0.5, 1); }
         .menu-rev-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 12px 16px; font-family: 'Segoe UI', sans-serif; font-size: 0.98rem; color: var(--brown-dark); cursor: pointer; text-align: left; }
         .menu-rev-item:hover { background: rgba(77, 34, 7, 0.07); }
         .menu-rev-item i { width: 18px; text-align: center; }
         .menu-rev-item .ico-rev { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         .menu-rev-item .ico-unduh { width: 18px; height: 21px; }
-        .rev-judul-header { position: absolute; top: 24px; left: 66px; font-family: 'Segoe UI', sans-serif; font-size: 1.6rem; font-weight: 600; color: var(--brown-dark); line-height: 1.2; pointer-events: none; }
+        .rev-header { position: absolute; top: 22px; left: 25px; right: 90px; display: flex; align-items: center; gap: 16px; z-index: 2; }
+        .rev-judul-teks { font-family: 'Segoe UI', sans-serif; font-size: 1.6rem; font-weight: 600; color: var(--brown-dark); line-height: 1; white-space: nowrap; }
         .rev-box-foto { width: 180px; height: 188px; padding: 10px; box-sizing: border-box; }
         .btn-unduh-review svg { width: 20px; height: 21px; fill: none; stroke: var(--brown-dark); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         @media (max-width: 768px), (max-height: 520px) {
             .rev-atas { flex-direction: column !important; gap: 12px !important; }
-            .rev-judul-header { font-size: 1.2rem; top: 18px; left: 56px; }
+            .rev-header { top: 14px; left: 14px; right: 70px; }
+            .rev-judul-teks { font-size: 1.2rem; }
             .rev-box-foto { width: auto; height: 96px; }
         }
         /* Tombol titik tiga dibuat bulat agar ripple-nya membulat seperti tombol back */
@@ -3202,14 +3206,16 @@
 
     <!-- POPUP MODAL REVIEW KITAB BARU -->
     <div id="reviewModal" class="modal-overlay" style="z-index: 3000;">
-        <!-- Modal 950px, tinggi 94% layar -->
-        <div class="modal-content rev-content font-serif" style="width: 90%; max-width: 950px; height: 94vh; padding: 30px 40px 25px 40px; position: relative; display: flex; flex-direction: column; text-align: left;">
+        <!-- Modal 950px, tinggi 97% layar (mode baca) -->
+        <div class="modal-content rev-content font-serif" style="width: 90%; max-width: 950px; height: 97vh; max-height: 97vh; padding: 30px 40px 25px 40px; position: relative; display: flex; flex-direction: column; text-align: left;">
             
             <!-- Tombol Kembali Khas Info -->
-            <i class="fa-solid fa-arrow-left btn-back" style="top: 25px; left: 25px;" onclick="tutupReviewKitab()" title="Kembali"></i>
+            <div class="rev-header">
+                <i class="fa-solid fa-arrow-left btn-back" style="position: static;" onclick="tutupReviewKitab()" title="Kembali"></i>
+                <span class="rev-judul-teks">Review Kitab</span>
+            </div>
 
             <!-- Judul di samping tombol kembali -->
-            <div class="rev-judul-header">Review Kitab</div>
 
             <!-- Menu titik tiga: Bagikan, Unduh .doc & Report -->
             <div id="menuReviewWrap" style="position: absolute; top: 22px; right: 25px; z-index: 5;">
@@ -3282,6 +3288,7 @@
                 <div class="rev-tabs" style="display: flex; justify-content: center; gap: 18px; margin-top: 12px;">
                     <button id="tabTeksRev" class="rev-tab-btn aktif" onclick="setTabReview('teks')">Teks</button>
                     <button id="tabPosterRev" class="rev-tab-btn" onclick="setTabReview('poster')">Poster</button>
+                    <span id="garisTabRev" class="rev-tab-garis"></span>
                 </div>
 
                 <!-- Area isi: teks (lebar penuh) atau poster -->
@@ -6676,12 +6683,25 @@ async function prosesFinalSimpanUbah() {
 
             const modal = document.getElementById('reviewModal');
             modal.style.display = 'flex';
+            aturGarisTab(true);
             setTimeout(() => { modal.style.opacity = '1'; }, 10);
         }
 
         // ===== TAB TEKS / POSTER, POSTER, MENU, BAGIKAN =====
         let pathPosterTemp = "";            // poster baru (belum disimpan), data URL 1080 x 1920
         const cachePosterUrl = {};          // cache poster yang sudah diambil dari server
+
+        // Garis bawah tab digeser ke tombol yang aktif
+        function aturGarisTab(instan) {
+            const g = document.getElementById('garisTabRev');
+            const aktif = document.querySelector('#reviewModal .rev-tab-btn.aktif');
+            if (!g || !aktif) return;
+            if (instan) g.style.transition = 'none';
+            g.style.left = aktif.offsetLeft + 'px';
+            g.style.width = aktif.offsetWidth + 'px';
+            if (instan) { void g.offsetWidth; g.style.transition = ''; }
+        }
+        window.addEventListener('resize', () => aturGarisTab(true));
 
         function setTabReview(mode) {
             const panelTeks = document.getElementById('panelTeks');
@@ -6694,6 +6714,7 @@ async function prosesFinalSimpanUbah() {
             panelPoster.style.display = poster ? 'flex' : 'none';
             tabTeks.classList.toggle('aktif', !poster);
             tabPoster.classList.toggle('aktif', poster);
+            aturGarisTab(false);
             const tomb = document.getElementById('tombolTeksRev');
             if (tomb) tomb.style.display = poster ? 'none' : 'flex';
         }
