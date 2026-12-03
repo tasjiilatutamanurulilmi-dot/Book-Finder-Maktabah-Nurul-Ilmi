@@ -424,11 +424,11 @@
         .etalase-box ul { 
             list-style: none; padding: 0; margin: 0; 
             /* --- PENGATURAN FONT BIDANG --- */
-            font-size: 1.0rem; 
+            font-size: 1.05rem; 
             /* line-height diturunkan sedikit agar teks yang 2 baris terlihat menyatu */
             line-height: 1.5; 
-            /* ketebalan font bidang 600 (Semi-Bold) */
-            font-weight: 500; 
+            /* ketebalan font bidang (antara 400 dan 550) */
+            font-weight: 550; 
 
             /* TRIK UTAMA: Auto margin bertindak seperti 'pegas'. 
                Ini akan mendorong judul Etalase tetap di atas, dan menahan teks ini pas di tengah sisa ruang bawahnya. */
@@ -1251,7 +1251,7 @@
             display: flex; justify-content: center; align-items: center; gap: 20px;
             padding: 10px 15px; /* Bantalan ditipiskan */ 
             cursor: pointer; color: var(--brown-dark);
-            font-size: 1.2rem; font-weight: 600; letter-spacing: 1px;
+            font-size: 1.1rem; font-weight: 500; letter-spacing: 1px;
             transition: all 0.3s ease;
 
             /* TAMBAHKAN BARIS INI: */
@@ -2058,7 +2058,7 @@
             .etalase-container { flex-direction: column-reverse; align-items: stretch; gap: 12px; margin-top: 22px; max-width: 420px; margin-left: auto; margin-right: auto; }
             .etalase-box { width: auto; height: auto; min-height: 0; padding: 16px 14px; border-radius: 20px; box-sizing: border-box; }
             .etalase-box h3 { font-size: 1.15rem; margin-bottom: 8px; }
-            .etalase-box ul { margin-top: 0; margin-bottom: 0; font-size: 0.95rem; }
+            .etalase-box ul { margin-top: 0; margin-bottom: 0; font-size: 1rem; font-weight: 550; }
             .etalase-box ul li { margin-bottom: 8px; }
 
             /* --- JUDUL HALAMAN & TEKS "UPDATE" --- */
@@ -2162,7 +2162,7 @@
             .rak-title { padding: 5px 0; font-size: 0.85rem; letter-spacing: 1.5px; }
 
             /* --- AKORDEON ETALASE: judul (juga yang panjang) rata tengah, panah di pinggir --- */
-            .accordion-header { padding: 7px 40px; font-size: 1.08rem; font-weight: 600; letter-spacing: 0.5px; gap: 0; text-align: center; }
+            .accordion-header { padding: 7px 40px; font-size: 1rem; letter-spacing: 0.5px; gap: 0; text-align: center; }
             .accordion-header i { position: absolute; left: 14px; top: 50%; margin-top: -0.45em; }
             .accordion-header span { flex: 1 1 auto; text-align: center; line-height: 1.35; }
         }
@@ -2250,7 +2250,7 @@
             .sticky-header-bidang, .sticky-header-etalase { position: sticky !important; padding: 2px 38px !important; min-height: 0 !important; margin: 0 !important; }
             .sticky-header-bidang .btn-back, .sticky-header-etalase .btn-back { font-size: 1.2rem !important; left: 6px; }
             #judul-detail-bidang, #judul-detail-etalase { font-size: 0.95rem !important; line-height: 1.2 !important; margin: 0 !important; }
-            .accordion-header { position: sticky !important; padding: 3px 34px !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
+            .accordion-header { position: sticky !important; padding: 3px 34px !important; font-size: 0.88rem !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
             .accordion-header i { left: 12px !important; font-size: 0.75rem !important; }
             .accordion-header span { line-height: 1.2 !important; }
             .rak-title { position: sticky !important; padding: 2px 0 !important; margin: 0 !important; font-size: 0.72rem !important; line-height: 1.2 !important; letter-spacing: 1px !important; }
