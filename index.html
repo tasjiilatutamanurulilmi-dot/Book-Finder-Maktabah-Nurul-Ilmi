@@ -899,13 +899,17 @@
         .menu-rev-item i { width: 18px; text-align: center; }
         .menu-rev-item .ico-rev { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         .menu-rev-item .ico-unduh { width: 18px; height: 21px; }
-        .rev-header { position: absolute; top: 22px; left: 25px; right: 90px; display: flex; align-items: center; gap: 16px; z-index: 2; }
+        .rev-header { position: absolute; top: 22px; left: 25px; right: 90px; display: flex; align-items: center; gap: 12px; z-index: 2; }
+        /* Tombol kembali di popup review: area bulat 40px agar ripple membulat dan tidak masuk ke dalam panah */
+        .rev-header .btn-back { position: relative; left: 0; top: 0; flex-shrink: 0; overflow: hidden; font-size: 1.8rem; transform: none !important; transition: color 0.3s ease; }
+        .rev-header .btn-back:hover { color: var(--brown-light); transform: none !important; }
         .rev-judul-teks { font-family: 'Segoe UI', sans-serif; font-size: 1.6rem; font-weight: 600; color: var(--brown-dark); line-height: 1; white-space: nowrap; }
         .rev-box-foto { width: 180px; height: 188px; padding: 10px; box-sizing: border-box; }
         .btn-unduh-review svg { width: 20px; height: 21px; fill: none; stroke: var(--brown-dark); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         @media (max-width: 768px), (max-height: 520px) {
             .rev-atas { flex-direction: column !important; gap: 12px !important; }
-            .rev-header { top: 14px; left: 14px; right: 70px; }
+            .rev-header { top: 14px; left: 14px; right: 70px; gap: 10px; }
+            .rev-content .rev-header .btn-back { top: 0 !important; left: 0 !important; }
             .rev-judul-teks { font-size: 1.2rem; }
             .rev-box-foto { width: auto; height: 96px; }
         }
@@ -3211,7 +3215,7 @@
             
             <!-- Tombol Kembali Khas Info -->
             <div class="rev-header">
-                <i class="fa-solid fa-arrow-left btn-back" style="position: static;" onclick="tutupReviewKitab()" title="Kembali"></i>
+                <i class="fa-solid fa-arrow-left btn-back" onclick="tutupReviewKitab()" title="Kembali"></i>
                 <span class="rev-judul-teks">Review Kitab</span>
             </div>
 
@@ -4702,8 +4706,14 @@ if (sortPenulisSaatIni === 'wafat') {
                 mapCetakan[namaBersih] = { 
                     nama: namaAsli, 
                     jumlahKitab: 0,
-                    tahun: tahunAngka 
+                    tahun: tahunAngka,
+                    latin: [] 
                 };
+            }
+            // Simpan nama Latin cetakan (kolom Penerbit/Cetakan (Latin)) untuk pencarian Latin
+            const latinBuku = (buku.cetakan_latin || "").toString().trim();
+            if (latinBuku && latinBuku !== "-" && !mapCetakan[namaBersih].latin.includes(latinBuku)) {
+                mapCetakan[namaBersih].latin.push(latinBuku);
             }
             mapCetakan[namaBersih].jumlahKitab++;
         }
@@ -4759,10 +4769,14 @@ if (sortPenulisSaatIni === 'wafat') {
     // ---------------------------------------------
 
     if (keyword) {
+                const kataLatin = (document.getElementById('searchInputCetakan').value || "").trim().toLowerCase();
                 arrayCetakan = arrayCetakan.filter(c => {
-                    // Hapus huruf Latin dari nama cetakan agar tidak bocor
+                    // Huruf Arab: cocokkan dengan nama Arab (huruf Latin dibuang agar tidak bocor)
                     let namaTanpaLatin = c.nama.replace(/[a-zA-Z]/g, '').trim();
-                    return normalisasiArab(namaTanpaLatin).includes(keyword);
+                    let cocokArab = normalisasiArab(namaTanpaLatin).includes(keyword);
+                    // Huruf Latin: cocokkan dengan nama cetakan Latin dari data
+                    let cocokLatin = /[a-z]/.test(kataLatin) && c.latin.some(l => l.toLowerCase().includes(kataLatin));
+                    return cocokArab || cocokLatin;
                 });
             }
 
