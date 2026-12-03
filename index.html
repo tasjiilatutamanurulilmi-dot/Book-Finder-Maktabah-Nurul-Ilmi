@@ -370,6 +370,11 @@
 
         /* --- ETALASE --- */
         .etalase-container { display: flex; justify-content: center; gap: 15px; margin-top: 50px; }
+        @media (min-width: 769px) and (min-height: 521px) {
+            .etalase-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 200px)); justify-content: center; align-items: stretch; gap: 22px; }
+            .etalase-box { width: auto !important; height: auto !important; min-height: 260px; box-sizing: border-box; }
+            .etalase-box h3 { margin-bottom: 12px !important; }
+        }
         
         .etalase-box {
             /* Warna background cokelat dengan transparansi 40% (0.4) */
@@ -1246,7 +1251,7 @@
             display: flex; justify-content: center; align-items: center; gap: 20px;
             padding: 10px 15px; /* Bantalan ditipiskan */ 
             cursor: pointer; color: var(--brown-dark);
-            font-size: 1.1rem; font-weight: 500; letter-spacing: 1px;
+            font-size: 1.2rem; font-weight: 600; letter-spacing: 1px;
             transition: all 0.3s ease;
 
             /* TAMBAHKAN BARIS INI: */
@@ -1263,17 +1268,33 @@
         }
         
         .accordion-header:hover { color: var(--brown-light); }
+        /* Ripple harus tetap di dalam header accordion (tidak meluber ke halaman) */
+        .accordion-header { overflow: hidden !important; }
+        /* Pengaman: halaman tidak boleh melebar karena efek ripple/elemen yang meluber */
+        body { overflow-x: clip; }
         
         /* Animasi panah berputar saat diklik */
         .accordion-header i { transition: transform 0.4s ease; font-size: 0.9rem;}
         .accordion-header.active i { transform: rotate(180deg); }
         
         /* Area yang tergulung/tersembunyi secara default */
+        /* Animasi buka-tutup halus: tinggi dianimasikan lewat grid-template-rows (0fr -> 1fr).
+           overflow: clip (bukan hidden) agar header yang menempel (sticky) tetap berfungsi. */
         .accordion-content {
-            display: none; /* Disembunyikan di awal */
-            padding: 20px 0;
-            animation: fadeIn 0.5s ease;
+            display: grid;
+            grid-template-rows: 0fr;
+            overflow: clip;
+            transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        .accordion-content.buka { grid-template-rows: 1fr; }
+        .accordion-content > .acc-isi {
+            min-height: 0;
+            overflow: clip;
+            padding: 0;
+            transition: padding 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+            opacity: 0;
+        }
+        .accordion-content.buka > .acc-isi { padding: 20px 0; opacity: 1; }
         
         .rak-title {
             text-align: center; color: var(--brown-dark); font-weight: 700;
@@ -2141,7 +2162,7 @@
             .rak-title { padding: 5px 0; font-size: 0.85rem; letter-spacing: 1.5px; }
 
             /* --- AKORDEON ETALASE: judul (juga yang panjang) rata tengah, panah di pinggir --- */
-            .accordion-header { padding: 7px 40px; font-size: 1rem; letter-spacing: 0.5px; gap: 0; text-align: center; }
+            .accordion-header { padding: 7px 40px; font-size: 1.08rem; font-weight: 600; letter-spacing: 0.5px; gap: 0; text-align: center; }
             .accordion-header i { position: absolute; left: 14px; top: 50%; margin-top: -0.45em; }
             .accordion-header span { flex: 1 1 auto; text-align: center; line-height: 1.35; }
         }
@@ -2229,7 +2250,7 @@
             .sticky-header-bidang, .sticky-header-etalase { position: sticky !important; padding: 2px 38px !important; min-height: 0 !important; margin: 0 !important; }
             .sticky-header-bidang .btn-back, .sticky-header-etalase .btn-back { font-size: 1.2rem !important; left: 6px; }
             #judul-detail-bidang, #judul-detail-etalase { font-size: 0.95rem !important; line-height: 1.2 !important; margin: 0 !important; }
-            .accordion-header { position: sticky !important; padding: 3px 34px !important; font-size: 0.88rem !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
+            .accordion-header { position: sticky !important; padding: 3px 34px !important; font-size: 0.95rem !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
             .accordion-header i { left: 12px !important; font-size: 0.75rem !important; }
             .accordion-header span { line-height: 1.2 !important; }
             .rak-title { position: sticky !important; padding: 2px 0 !important; margin: 0 !important; font-size: 0.72rem !important; line-height: 1.2 !important; letter-spacing: 1px !important; }
@@ -3121,28 +3142,7 @@
         <!-- SECTION: ETALASE -->
         <section id="etalase" class="section-container">
             <div class="search-header font-serif"><h2>Etalase Maktabah Nurul Ilmi</h2></div>
-            <div class="etalase-container font-serif">
-                <div class="etalase-box" onclick="bukaDetailEtalase('Etalase 5')">
-                    <h3>Etalase 5</h3>
-                    <ul><li>FAWAID CAMPUR</li><li>ILMU ALAT</li><li>KUMPULAN KUTAIB</li><li>BUKU SYUBHAT</li></ul>
-                </div>
-                <div class="etalase-box" onclick="bukaDetailEtalase('Etalase 4')">
-                    <h3>Etalase 4</h3>
-                    <ul><li>FIQIH</li><li>FATWA ULAMA</li></ul>
-                </div>
-                <div class="etalase-box" onclick="bukaDetailEtalase('Etalase 3')">
-                    <h3>Etalase 3</h3>
-                    <ul><li>HADIS, TAKHRIJ & KRITIK HADIS</li><li>BIOGRAFI & SEJARAH</li></ul>
-                </div>
-                <div class="etalase-box" onclick="bukaDetailEtalase('Etalase 2')">
-                    <h3>Etalase 2</h3>
-                    <ul><li>SYARAH HADITS</li><li>MATAN HADIST, MAKNA DAN FIHRISNYA</li></ul>
-                </div>
-                <div class="etalase-box" onclick="bukaDetailEtalase('Etalase 1')">
-                    <h3>Etalase 1</h3>
-                    <ul><li>TAFSIR AL-QURAN</li><li>AKIDAH & MANHAJ</li></ul>
-                </div>
-            </div>
+            <div class="etalase-container font-serif" id="wadahEtalaseBeranda"></div>
         </section>
 
         <!-- SECTION: DETAIL ETALASE (Halaman Accordion) -->
@@ -3705,6 +3705,7 @@ async function muatDataExcel() {
       if (cache) {
         teksDataTerakhir = cache;
         prosesDataSheets(JSON.parse(cache));
+        renderEtalaseBeranda();
       }
     } catch (e) {
       console.warn("Cache lokal tidak bisa dipakai:", e);
@@ -3729,6 +3730,7 @@ async function muatDataExcel() {
 
   try { safeLS.setItem("cacheSheetsMaktabah", JSON.stringify(allSheetsData)); } catch (e) { /* kuota penuh: abaikan */ }
   prosesDataSheets(allSheetsData);
+  renderEtalaseBeranda();
 }
 
 function prosesDataSheets(allSheetsData) {
@@ -5125,6 +5127,27 @@ if (sortPenulisSaatIni === 'wafat') {
         }
     
         // FUNGSI 1: Membuka Halaman Detail Etalase
+        // Kotak etalase di beranda dibangun dari data buku (nama etalase & bidang)
+        function renderEtalaseBeranda() {
+            const wadah = document.getElementById('wadahEtalaseBeranda');
+            if (!wadah) return;
+            const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const peta = {};
+            dataBuku.forEach(b => {
+                const m = String(b.etalase || '').match(/Etalase\s*(\d+)/i);
+                if (!m || !b.bidang) return;
+                const kunci = 'Etalase ' + m[1];
+                if (!peta[kunci]) peta[kunci] = new Set();
+                peta[kunci].add(String(b.bidang).trim());
+            });
+            const urutan = Object.keys(peta).sort((a, b) => parseInt(b.match(/\d+/)[0], 10) - parseInt(a.match(/\d+/)[0], 10));
+            wadah.innerHTML = urutan.map(kunci => {
+                // Urutan = urutan kemunculan di spreadsheet (sama dengan urutan di seksi bidang)
+                const daftar = [...peta[kunci]].map(n => `<li>${esc(n.toUpperCase())}</li>`).join('');
+                return `<div class="etalase-box" onclick="bukaDetailEtalase('${kunci}')"><h3>${kunci}</h3><ul>${daftar}</ul></div>`;
+            }).join('');
+        }
+
         function bukaDetailEtalase(namaEtalase) {
             // Pindah ke section detail menggunakan sistem animasi bawaan
             switchTab('detail-etalase', null);
@@ -5152,7 +5175,7 @@ if (sortPenulisSaatIni === 'wafat') {
                         <i class="fa-solid fa-chevron-down"></i>
                         <span>${bidang.toUpperCase()}</span>
                     </div>
-                    <div class="accordion-content">
+                    <div class="accordion-content"><div class="acc-isi">
                 `;
                 
                 // Kelompokkan lagi berdasarkan RAK di dalam bidang tersebut
@@ -5228,7 +5251,7 @@ if (sortPenulisSaatIni === 'wafat') {
                     `;
                 }
                 
-                htmlContent += `</div></div>`; // Tutup bungkus konten & item
+                htmlContent += `</div></div></div>`; // Tutup bungkus isi, konten & item
             }
             
             // Masukkan hasil rangkaian HTML ke dalam halaman
@@ -5239,14 +5262,8 @@ if (sortPenulisSaatIni === 'wafat') {
         function toggleAccordion(element) {
             // Putar panah
             element.classList.toggle("active");
-            
-            // Tampilkan atau sembunyikan tabel di bawahnya
-            const content = element.nextElementSibling;
-            if (content.style.display === "block") {
-                content.style.display = "none";
-            } else {
-                content.style.display = "block";
-            }
+            // Buka/tutup isi dengan animasi (lihat .accordion-content.buka)
+            element.nextElementSibling.classList.toggle("buka");
         }
         
 
@@ -7799,10 +7816,10 @@ function lompatKeEtalaseDariPopup() {
                         
                         // Paksa buka menu Accordion (panah dropdown etalase) jika posisinya tertutup
                         const accordionContent = tr.closest('.accordion-content');
-                        if (accordionContent && accordionContent.style.display !== 'block') {
+                        if (accordionContent && !accordionContent.classList.contains('buka')) {
                             const header = accordionContent.previousElementSibling;
                             if (header) header.classList.add('active');
-                            accordionContent.style.display = 'block';
+                            accordionContent.classList.add('buka');
                         }
                         
                         tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -7863,10 +7880,10 @@ function lompatCepatDariTabel(jenis, nilaiUtama, judulKitab, nomorUrut, nilaiLen
                     
                     if (titleCell && titleCell.textContent.trim() === judulKitab && noCell && noCell.textContent.trim() == nomorUrut) {
                         const accordionContent = tr.closest('.accordion-content');
-                        if (accordionContent && accordionContent.style.display !== 'block') {
+                        if (accordionContent && !accordionContent.classList.contains('buka')) {
                             const header = accordionContent.previousElementSibling;
                             if (header) header.classList.add('active');
-                            accordionContent.style.display = 'block';
+                            accordionContent.classList.add('buka');
                         }
                         
                         tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
