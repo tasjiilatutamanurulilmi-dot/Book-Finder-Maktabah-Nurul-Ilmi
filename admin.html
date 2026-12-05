@@ -2372,6 +2372,17 @@
     padding: 9px 18px; border-radius: 999px; cursor: pointer; font-size: .95rem; font-family: 'Segoe UI', sans-serif; }
   .admin-tabs button.aktif { background: var(--brown-dark, #4d2207); color: #fff; border-color: var(--brown-dark, #4d2207); }
   .admin-panel { max-width: 1100px; margin: 0 auto; padding: 10px 16px 60px; }
+  .admin-input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--border-color, #d9c8b4); border-radius: 10px; font-size: 1rem; margin: 6px 0; font-family: 'Segoe UI', sans-serif; }
+  .admin-tombol { width: 100%; padding: 11px 14px; border: none; border-radius: 10px; background: var(--brown-dark, #4d2207); color: #fff; font-weight: 600; cursor: pointer; margin-top: 6px; }
+  .admin-tombol-kecil { padding: 6px 12px; border: 1px solid #c0392b; background: transparent; color: #c0392b; border-radius: 8px; cursor: pointer; font-size: .85rem; }
+  .admin-tautan { background: none; border: none; color: var(--brown-light, #8a5a2b); text-decoration: underline; cursor: pointer; font-size: .9rem; padding: 6px 0; }
+  .admin-aksi-baris { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
+  .admin-aksi-baris > button { padding: 10px 16px; border: 1px solid var(--brown-dark, #4d2207); background: transparent; color: var(--brown-dark, #4d2207); border-radius: 10px; cursor: pointer; font-weight: 600; }
+  .admin-switch { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--brown-dark, #4d2207); cursor: pointer; }
+  .admin-switch input { width: 18px; height: 18px; accent-color: var(--brown-dark, #4d2207); }
+  .admin-sec-judul { margin: 0 0 6px; color: var(--brown-dark, #4d2207); }
+  #gerbangSandiAdmin { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 16px; background: var(--bg-color, #f5efe3); }
+  #gerbangSandiAdmin .admin-kartu { max-width: 380px; width: 100%; text-align: center; padding: 28px 22px; box-shadow: 0 6px 24px rgba(0,0,0,.1); }
   .admin-kartu { background: #fff; border: 1px solid var(--border-color, #e5d9c8); border-radius: 14px; padding: 16px; }
   .admin-tabel { width: 100%; border-collapse: collapse; font-family: 'Segoe UI', sans-serif; font-size: .92rem; }
   .admin-tabel th, .admin-tabel td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border-color, #eee); vertical-align: top; }
@@ -2396,6 +2407,30 @@
   </div>
 </div>
 
+<!-- GERBANG SANDI (lapisan kedua, muncul bila diaktifkan di Pengaturan) -->
+<div id="gerbangSandiAdmin">
+  <div class="admin-kartu">
+    <div id="formSandiMasuk">
+      <h2 class="font-serif admin-sec-judul">Masukkan sandi admin</h2>
+      <p class="admin-muted" style="margin: 0 0 14px; line-height: 1.5;">Lapisan keamanan kedua untuk dasbor admin.</p>
+      <input id="inputSandiMasuk" class="admin-input" type="password" placeholder="Sandi admin" autocomplete="current-password" onkeydown="if(event.key==='Enter') kirimSandiMasukAdmin()">
+      <button type="button" class="admin-tombol" onclick="kirimSandiMasukAdmin()">Masuk</button>
+      <p style="margin: 10px 0 0;"><button type="button" class="admin-tautan" onclick="bukaLupaSandiAdmin()">Lupa sandi?</button></p>
+    </div>
+    <div id="formLupaSandi" style="display: none;">
+      <h2 class="font-serif admin-sec-judul">Lupa sandi</h2>
+      <p class="admin-muted" style="margin: 0 0 12px; line-height: 1.5;">Kode verifikasi akan dikirim ke email admin yang sedang Anda pakai untuk masuk.</p>
+      <button type="button" class="admin-tombol" onclick="kirimKodeLupaAdmin()">Kirim kode ke email saya</button>
+      <input id="inputKodeLupa" class="admin-input" type="text" inputmode="numeric" maxlength="6" placeholder="Kode 6 digit">
+      <input id="inputSandiBaruLupa" class="admin-input" type="password" placeholder="Sandi baru (min. 6 karakter)">
+      <button type="button" class="admin-tombol" onclick="simpanSandiLupaAdmin()">Simpan sandi baru</button>
+      <p style="margin: 10px 0 0;"><button type="button" class="admin-tautan" onclick="kembaliDariLupaAdmin()">Kembali</button></p>
+    </div>
+    <p id="pesanGerbangSandi" style="color: #b00020; font-size: 14px; min-height: 18px; margin: 12px 0 0;"></p>
+    <p style="margin: 14px 0 0; font-size: 13px;"><button type="button" class="admin-tautan" onclick="keluarAdmin()">Keluar</button></p>
+  </div>
+</div>
+
 <!-- HALAMAN ADMIN (muncul setelah login admin berhasil) -->
 <div id="halamanAdmin" style="display: none;">
   <header class="admin-topbar">
@@ -2410,6 +2445,8 @@
     <button type="button" data-tab="pinjam" class="aktif" onclick="pilihTabAdmin('pinjam')">Peminjaman</button>
     <button type="button" data-tab="pengunjung" onclick="pilihTabAdmin('pengunjung')">Pengunjung</button>
     <button type="button" data-tab="masukan" onclick="pilihTabAdmin('masukan')">Masukan &amp; Penilaian</button>
+    <button type="button" data-tab="laporan" onclick="pilihTabAdmin('laporan')">Laporan</button>
+    <button type="button" data-tab="pengaturan" onclick="pilihTabAdmin('pengaturan')">Pengaturan</button>
   </nav>
 
   <!-- TAB PEMINJAMAN: markup dipindahkan utuh dari index.html -->
@@ -2464,6 +2501,27 @@
   <section id="panel-masukan" class="admin-panel" style="display: none;">
     <div class="admin-kartu"><h3 class="font-serif" style="margin: 0 0 10px; color: var(--brown-dark, #4d2207);">Masukan &amp; penilaian</h3>
       <div id="isiMasukan"></div></div>
+  </section>
+
+  <section id="panel-laporan" class="admin-panel" style="display: none;">
+    <div class="admin-kartu"><h3 class="font-serif admin-sec-judul">Laporan review kitab</h3>
+      <p class="admin-muted" style="margin: 0 0 10px;">Laporan dari pengunjung tentang penilaian kitab. Setiap laporan juga dikirim ke email semua admin.</p>
+      <div id="isiLaporan" class="admin-tabel-wrap"></div></div>
+  </section>
+
+  <section id="panel-pengaturan" class="admin-panel" style="display: none;">
+    <div class="admin-kartu" style="margin-bottom: 16px;"><h3 class="font-serif admin-sec-judul">Sandi &amp; keamanan</h3>
+      <div id="infoSandi"></div>
+      <div class="admin-aksi-baris">
+        <button type="button" onclick="ubahSandiAdmin()">Ubah sandi</button>
+        <label class="admin-switch"><input type="checkbox" id="saklarLapisan" onchange="gantiLapisanAdmin(this.checked)"> Lapisan kedua (minta sandi saat masuk)</label>
+      </div>
+    </div>
+    <div class="admin-kartu"><h3 class="font-serif admin-sec-judul">Daftar admin</h3>
+      <p class="admin-muted" style="margin: 0 0 10px;">Ketua bisa menambah dan menghapus ketua maupun admin. Admin bisa menghapus sesama admin. Pemilik tidak bisa dihapus.</p>
+      <div id="isiDaftarAdmin" class="admin-tabel-wrap"></div>
+      <div id="tombolTambahAdmin" style="margin-top: 12px;"></div>
+    </div>
   </section>
 </div>
 
@@ -2714,6 +2772,10 @@
             return t;
         }
         // Kunci pencocokan nama penulis: tanpa harakat, tanpa karakter tak terlihat, spasi dirapikan
+        function hapusHarakat(teks) {
+                if (!teks) return "";
+                return teks.toString().replace(/[\u0617-\u061A\u064B-\u0652]/g, '').trim();
+        }
         function kunciPenulis(teks) {
             return hapusHarakat(teks)
                 .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u0640]/g, '')
@@ -2793,6 +2855,7 @@ function prosesDataSheets(allSheetsData) {
 
     Object.keys(allSheetsData).forEach(sheetName => {
       const rows = allSheetsData[sheetName] || [];
+      try {
 
       // Abaikan sheet temuan sementara
       if (sheetName.toLowerCase().includes("kitab temuan")) {
@@ -2945,6 +3008,9 @@ function prosesDataSheets(allSheetsData) {
           linkDoc: row["link review drive"] || row["Link Review Drive"] || ""
         });
       });
+      } catch (errSheet) {
+        console.error('Gagal membaca sheet ' + sheetName + ':', errSheet);
+      }
     });
 
     // Pembersih karakter tersembunyi
@@ -3092,6 +3158,7 @@ function siapkanLoginAdmin() {
 
 function tampilGerbangAdmin(pesan) {
   document.getElementById("halamanAdmin").style.display = "none";
+  document.getElementById("gerbangSandiAdmin").style.display = "none";
   document.getElementById("gerbangAdmin").style.display = "flex";
   document.getElementById("pesanGerbangAdmin").innerText = pesan || "";
   siapkanLoginAdmin();
@@ -3110,47 +3177,175 @@ function tanganiLoginAdmin(respon) {
 
 function keluarAdmin() {
   hapusTokenLogin();
+  hapusSesiAdmin();
   if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
   tampilGerbangAdmin("Anda sudah keluar.");
 }
 
-// Kirim permintaan ke server dengan token login
-async function panggilAdmin(aksi, data) {
+// ==========================================================
+// SESI SANDI (lapisan kedua) & PEMANGGILAN SERVER
+// ==========================================================
+const KUNCI_SESI_ADMIN = "maktabahSesiAdmin";
+let sesiAdminMemori = "";
+
+function ambilSesiAdmin() {
+  try { return sessionStorage.getItem(KUNCI_SESI_ADMIN) || sesiAdminMemori || ""; }
+  catch (e) { return sesiAdminMemori || ""; }
+}
+function simpanSesiAdmin(sesi) {
+  sesiAdminMemori = sesi || "";
+  try { sessionStorage.setItem(KUNCI_SESI_ADMIN, sesi || ""); } catch (e) {}
+}
+function hapusSesiAdmin() {
+  sesiAdminMemori = "";
+  try { sessionStorage.removeItem(KUNCI_SESI_ADMIN); } catch (e) {}
+}
+
+// Satu pintu ke server. Melempar "LOGIN" bila sesi Google habis.
+async function postAdmin(data) {
   const token = ambilTokenLogin();
   if (!token) throw new Error("LOGIN");
   const r = await fetch(GAS_WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({ aksi: aksi, token: token }, data || {}))
+    body: JSON.stringify(Object.assign({ token: token, sesi: ambilSesiAdmin() }, data))
   });
   const hasil = await r.json();
   if (hasil.kode === "LOGIN_DIPERLUKAN") throw new Error("LOGIN");
+  return hasil;
+}
+
+// Dialog SweetAlert2 untuk memasukkan sandi lapisan kedua. Resolve true bila sesi berhasil dibuat.
+async function mintaSandiAdmin() {
+  for (;;) {
+    const r = await Swal.fire({
+      title: "Masukkan sandi admin",
+      input: "password",
+      inputPlaceholder: "Sandi admin",
+      inputAttributes: { autocomplete: "current-password" },
+      showCancelButton: true,
+      confirmButtonText: "Masuk",
+      cancelButtonText: "Batal",
+      confirmButtonColor: "#4d2207",
+      cancelButtonColor: "#95a5a6",
+      inputValidator: v => (v ? null : "Sandi tidak boleh kosong"),
+      footer: '<button type="button" class="admin-tautan" onclick="Swal.close(); tampilGerbangSandi(); bukaLupaSandiAdmin();">Lupa sandi?</button>'
+    });
+    if (!r.isConfirmed) return false;
+    const hasil = await postAdmin({ aksi: "masukSandi", sandi: r.value });
+    if (hasil.status === "sukses") { simpanSesiAdmin(hasil.sesi); return true; }
+    await Swal.fire({ icon: "error", title: "Belum berhasil", text: hasil.pesan || "Sandi salah.", confirmButtonColor: "#4d2207" });
+  }
+}
+
+// Kirim aksi admin. Bila sesi sandi diminta, minta sandi lalu coba sekali lagi.
+async function kirimAdminAman(data) {
+  let hasil = await postAdmin(data);
+  if (hasil.status === "sesi_diperlukan") {
+    hapusSesiAdmin();
+    if (!(await mintaSandiAdmin())) return { status: "batal", pesan: "Dibatalkan." };
+    hasil = await postAdmin(data);
+  }
+  return hasil;
+}
+
+// Dipakai untuk aksi yang perlu hasil sukses (melempar error bila gagal)
+async function panggilAdmin(aksi, data) {
+  const hasil = await kirimAdminAman(Object.assign({ aksi: aksi }, data || {}));
+  if (hasil.status === "batal") throw new Error("Dibatalkan.");
   if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Terjadi kesalahan.");
   return hasil;
 }
 
-// Dipakai oleh fungsi simpan (prosesSimpanExcel & prosesFinalSimpanUbah) yang dipindah dari index.html
+// Dipakai oleh fungsi simpan (prosesSimpanExcel & prosesFinalSimpanUbah)
 async function kirimKeGoogleSheets(payload) {
-  const token = ambilTokenLogin();
-  if (!token) throw new Error("LOGIN");
-  const aksiAdmin = payload.aksi === "tambahPinjam" ? "adminTambahPinjam" : "adminUbahPinjam";
-  const body = Object.assign({}, payload, { aksi: aksiAdmin, token: token });
-  const r = await fetch(GAS_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(body)
-  });
-  const hasil = await r.json();
-  if (hasil.kode === "LOGIN_DIPERLUKAN") throw new Error("LOGIN");
-  if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Terjadi kesalahan pada Google Sheets.");
-  return hasil;
+  const { aksi, ...sisa } = payload;
+  const aksiAdmin = aksi === "tambahPinjam" ? "adminTambahPinjam" : "adminUbahPinjam";
+  return panggilAdmin(aksiAdmin, sisa);
+}
+
+// ==========================================================
+// GERBANG & MUAT DATA
+// ==========================================================
+function pesanGerbangSandi(teks, sukses) {
+  const el = document.getElementById("pesanGerbangSandi");
+  el.innerText = teks || "";
+  el.style.color = sukses ? "#1e7b34" : "#b00020";
+}
+
+function tampilGerbangSandi(pesan) {
+  document.getElementById("halamanAdmin").style.display = "none";
+  document.getElementById("gerbangAdmin").style.display = "none";
+  document.getElementById("gerbangSandiAdmin").style.display = "flex";
+  document.getElementById("formSandiMasuk").style.display = "block";
+  document.getElementById("formLupaSandi").style.display = "none";
+  pesanGerbangSandi(pesan || "");
+  setTimeout(() => document.getElementById("inputSandiMasuk").focus(), 50);
+}
+
+async function kirimSandiMasukAdmin() {
+  const input = document.getElementById("inputSandiMasuk");
+  if (!input.value) { pesanGerbangSandi("Tulis sandi terlebih dahulu."); return; }
+  try {
+    const hasil = await postAdmin({ aksi: "masukSandi", sandi: input.value });
+    if (hasil.status !== "sukses") { pesanGerbangSandi(hasil.pesan || "Sandi salah."); return; }
+    simpanSesiAdmin(hasil.sesi);
+    input.value = "";
+    document.getElementById("gerbangSandiAdmin").style.display = "none";
+    muatSemuaAdmin();
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    pesanGerbangSandi(e.message);
+  }
+}
+
+function bukaLupaSandiAdmin() {
+  document.getElementById("formSandiMasuk").style.display = "none";
+  document.getElementById("formLupaSandi").style.display = "block";
+  pesanGerbangSandi("");
+}
+
+function kembaliDariLupaAdmin() {
+  document.getElementById("formLupaSandi").style.display = "none";
+  document.getElementById("formSandiMasuk").style.display = "block";
+  pesanGerbangSandi("");
+}
+
+async function kirimKodeLupaAdmin() {
+  try {
+    const hasil = await postAdmin({ aksi: "lupaKirimKode" });
+    pesanGerbangSandi(hasil.status === "sukses" ? hasil.pesan : (hasil.pesan || "Gagal mengirim kode."), hasil.status === "sukses");
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    pesanGerbangSandi(e.message);
+  }
+}
+
+async function simpanSandiLupaAdmin() {
+  const kode = document.getElementById("inputKodeLupa").value.trim();
+  const baru = document.getElementById("inputSandiBaruLupa").value;
+  try {
+    const hasil = await postAdmin({ aksi: "lupaSetSandi", kode: kode, sandiBaru: baru });
+    if (hasil.status !== "sukses") { pesanGerbangSandi(hasil.pesan || "Gagal menyimpan sandi."); return; }
+    simpanSesiAdmin(hasil.sesi);
+    document.getElementById("inputKodeLupa").value = "";
+    document.getElementById("inputSandiBaruLupa").value = "";
+    document.getElementById("gerbangSandiAdmin").style.display = "none";
+    muatSemuaAdmin();
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    pesanGerbangSandi(e.message);
+  }
 }
 
 // Memuat semua data: cek hak admin di server, lalu data katalog & peminjaman
 async function muatSemuaAdmin() {
   if (!ambilTokenLogin()) { tampilGerbangAdmin(); return; }
   try {
-    dataAdminCache = await panggilAdmin("adminDaftar");
+    const hasil = await postAdmin({ aksi: "adminDaftar" });
+    if (hasil.status === "sesi_diperlukan") { hapusSesiAdmin(); tampilGerbangSandi(); return; }
+    if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal memuat data.");
+    dataAdminCache = hasil;
 
     const r = await fetch(GAS_WEBHOOK_URL + "?token=" + encodeURIComponent(ambilTokenLogin()));
     const teks = await r.text();
@@ -3160,19 +3355,179 @@ async function muatSemuaAdmin() {
     renderPeminjaman();
     gambarPengunjungAdmin();
     gambarMasukanAdmin();
+    gambarLaporanAdmin();
+    gambarPengaturanAdmin();
+    document.getElementById("gerbangSandiAdmin").style.display = "none";
     tampilHalamanAdmin();
   } catch (e) {
     if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
-    if (/ditolak/i.test(e.message)) { hapusTokenLogin(); tampilGerbangAdmin("Akun ini tidak memiliki akses admin."); return; }
+    if (/ditolak/i.test(e.message)) { hapusTokenLogin(); hapusSesiAdmin(); tampilGerbangAdmin("Akun ini tidak memiliki akses admin."); return; }
     tampilGerbangAdmin("Gagal memuat data: " + e.message);
   }
 }
+
+// ==========================================================
+// TAB LAPORAN
+// ==========================================================
+function gambarLaporanAdmin() {
+  const baris = (dataAdminCache.laporan || []).slice().reverse();
+  let h = "";
+  if (!baris.length) h = '<p class="admin-muted">Belum ada laporan.</p>';
+  else {
+    h = '<table class="admin-tabel"><tr><th>Waktu</th><th>Pelapor</th><th>Kitab</th><th>Alasan</th></tr>';
+    baris.forEach(r => {
+      h += "<tr><td>" + esc(r["Waktu"]) + "</td><td>" + esc(r["Nama"]) + "<br><span class='admin-muted'>" + esc(r["Email"]) + "</span></td><td>" + esc(r["Kitab"]) + "</td><td style='white-space: pre-wrap;'>" + esc(r["Alasan"]) + "</td></tr>";
+    });
+    h += "</table>";
+  }
+  document.getElementById("isiLaporan").innerHTML = h;
+}
+
+// ==========================================================
+// TAB PENGATURAN
+// ==========================================================
+function gambarPengaturanAdmin() {
+  const d = dataAdminCache || {};
+  document.getElementById("saklarLapisan").checked = !!d.lapisanAktif;
+  document.getElementById("infoSandi").innerHTML =
+    '<p class="admin-muted" style="line-height: 1.6; margin: 0;">Sandi: <strong>' + (d.sandiDiatur ? "sudah diatur" : "belum diatur") + "</strong>. " +
+    "Lapisan kedua: <strong>" + (d.lapisanAktif ? "aktif" : "nonaktif") + "</strong>. " +
+    "Saat aktif, setiap admin wajib memasukkan sandi untuk membuka dasbor (berlaku 4 jam). Lupa sandi dikirim lewat email admin.</p>";
+
+  const daftar = d.admin || [];
+  const saya = d.peranSaya;
+  let h = '<table class="admin-tabel"><tr><th>Email</th><th>Peran</th><th></th></tr>';
+  daftar.forEach((a, i) => {
+    const label = a.pemilik ? "Pemilik" : (a.peran === "ketua" ? "Ketua" : "Admin");
+    const milikSaya = a.email === d.emailSaya;
+    const bisaHapus = !a.pemilik && !milikSaya && (saya === "ketua" || a.peran !== "ketua");
+    h += "<tr><td>" + esc(a.email) + (milikSaya ? " <span class='admin-muted'>(Anda)</span>" : "") + "</td><td>" + label + "</td><td style='text-align: right;'>" +
+      (bisaHapus ? '<button type="button" class="admin-tombol-kecil" onclick="hapusAdminDaftarIndex(' + i + ')">Hapus</button>' : "") + "</td></tr>";
+  });
+  h += "</table>";
+  document.getElementById("isiDaftarAdmin").innerHTML = h;
+  document.getElementById("tombolTambahAdmin").innerHTML = saya === "ketua"
+    ? '<button type="button" class="admin-tombol" style="width: auto;" onclick="tambahAdminBaru()">+ Tambah admin</button>'
+    : '<p class="admin-muted" style="margin: 0;">Hanya ketua yang dapat menambah admin.</p>';
+}
+
+async function ubahSandiAdmin() {
+  const sudahAda = !!(dataAdminCache && dataAdminCache.sandiDiatur);
+  const r = await Swal.fire({
+    title: sudahAda ? "Ubah sandi admin" : "Atur sandi admin",
+    html:
+      (sudahAda ? '<input id="swalSandiLama" type="password" class="swal2-input" placeholder="Sandi lama">' : "") +
+      '<input id="swalSandiBaru" type="password" class="swal2-input" placeholder="Sandi baru (min. 6 karakter)">' +
+      '<input id="swalSandiUlang" type="password" class="swal2-input" placeholder="Ulangi sandi baru">',
+    showCancelButton: true,
+    confirmButtonText: "Simpan",
+    cancelButtonText: "Batal",
+    confirmButtonColor: "#4d2207",
+    cancelButtonColor: "#95a5a6",
+    focusConfirm: false,
+    preConfirm: () => {
+      const lama = sudahAda ? document.getElementById("swalSandiLama").value : "";
+      const baru = document.getElementById("swalSandiBaru").value;
+      const ulang = document.getElementById("swalSandiUlang").value;
+      if (sudahAda && !lama) { Swal.showValidationMessage("Tulis sandi lama"); return false; }
+      if (baru.length < 6) { Swal.showValidationMessage("Sandi baru minimal 6 karakter"); return false; }
+      if (baru !== ulang) { Swal.showValidationMessage("Ulangi sandi baru tidak sama"); return false; }
+      return { lama: lama, baru: baru };
+    }
+  });
+  if (!r.isConfirmed) return;
+  try {
+    const hasil = await kirimAdminAman({ aksi: "ubahSandi", sandiLama: r.value.lama, sandiBaru: r.value.baru });
+    if (hasil.status === "batal") return;
+    if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal mengubah sandi.");
+    await Swal.fire({ icon: "success", title: "Berhasil", text: hasil.pesan, confirmButtonColor: "#4d2207" });
+    await muatSemuaAdmin();
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+  }
+}
+
+async function gantiLapisanAdmin(aktif) {
+  const saklar = document.getElementById("saklarLapisan");
+  try {
+    const hasil = await kirimAdminAman({ aksi: "aturLapisan", aktif: aktif });
+    if (hasil.status !== "sukses") {
+      saklar.checked = !aktif;
+      if (hasil.status !== "batal") await Swal.fire({ icon: "error", title: "Belum bisa", text: hasil.pesan, confirmButtonColor: "#4d2207" });
+      return;
+    }
+    await Swal.fire({ icon: "success", title: "Tersimpan", text: hasil.pesan, confirmButtonColor: "#4d2207" });
+    await muatSemuaAdmin();
+  } catch (e) {
+    saklar.checked = !aktif;
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+  }
+}
+
+async function tambahAdminBaru() {
+  const r = await Swal.fire({
+    title: "Tambah admin",
+    html:
+      '<input id="swalEmailAdmin" type="email" class="swal2-input" placeholder="email@gmail.com">' +
+      '<select id="swalPeranAdmin" class="swal2-input"><option value="admin">Admin</option><option value="ketua">Ketua</option></select>',
+    showCancelButton: true,
+    confirmButtonText: "Tambahkan",
+    cancelButtonText: "Batal",
+    confirmButtonColor: "#4d2207",
+    cancelButtonColor: "#95a5a6",
+    focusConfirm: false,
+    preConfirm: () => {
+      const email = document.getElementById("swalEmailAdmin").value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { Swal.showValidationMessage("Format email tidak valid"); return false; }
+      return { email: email, peran: document.getElementById("swalPeranAdmin").value };
+    }
+  });
+  if (!r.isConfirmed) return;
+  try {
+    const hasil = await kirimAdminAman({ aksi: "tambahAdmin", email: r.value.email, peran: r.value.peran });
+    if (hasil.status === "batal") return;
+    if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal menambah admin.");
+    await Swal.fire({ icon: "success", title: "Berhasil", text: hasil.pesan, confirmButtonColor: "#4d2207" });
+    await muatSemuaAdmin();
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+  }
+}
+
+async function hapusAdminDaftarIndex(i) {
+  const a = (dataAdminCache.admin || [])[i];
+  if (!a) return;
+  const r = await Swal.fire({
+    title: "Hapus admin?",
+    text: "Hapus " + a.email + " dari daftar admin?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Ya, hapus",
+    cancelButtonText: "Batal",
+    confirmButtonColor: "#c0392b",
+    cancelButtonColor: "#95a5a6"
+  });
+  if (!r.isConfirmed) return;
+  try {
+    const hasil = await kirimAdminAman({ aksi: "hapusAdmin", email: a.email });
+    if (hasil.status === "batal") return;
+    if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal menghapus admin.");
+    await muatSemuaAdmin();
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+  }
+}
+
 
 // Dipanggil oleh fungsi simpan setelah data berubah
 async function muatDataExcel() { await muatSemuaAdmin(); }
 
 function pilihTabAdmin(nama) {
-  ["pinjam", "pengunjung", "masukan"].forEach(t => {
+  ["pinjam", "pengunjung", "masukan", "laporan", "pengaturan"].forEach(t => {
     document.getElementById("panel-" + t).style.display = (t === nama) ? "block" : "none";
   });
   document.querySelectorAll(".admin-tabs button[data-tab]").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
@@ -3508,8 +3863,8 @@ function gambarMasukanAdmin() {
             tutupModalAdminTabel('pinjam');
         }
 
-        function buangKeranjang() {
-            let yakin = confirm("Yakin Anda membuang semua daftar ini?");
+        async function buangKeranjang() {
+            let yakin = await tanyaYaAdmin("Buang daftar?", "Yakin Anda membuang semua daftar ini?");
             if (yakin) {
                 daftarKitabDipinjamForm = []; 
                 renderTabelFormPinjam();      
@@ -3629,8 +3984,27 @@ async function prosesSimpanExcel() {
 
         // ================= MESIN PENGATUR NAMA USTADZ =================
 
-        function tambahUstadzBaru() {
-            let namaBaru = prompt("Masukkan Nama Ustadz Baru (Tanpa gelar awal):");
+        // Dialog SweetAlert2 pengganti prompt() dan confirm() bawaan browser
+        async function tanyaTeksAdmin(judul, nilaiAwal, placeholder) {
+            const r = await Swal.fire({
+                title: judul, input: 'text', inputValue: nilaiAwal || '', inputPlaceholder: placeholder || '',
+                showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+                confirmButtonColor: '#4d2207', cancelButtonColor: '#95a5a6',
+                inputValidator: v => (!v || !v.trim()) ? 'Tidak boleh kosong' : null
+            });
+            return r.isConfirmed ? r.value : null;
+        }
+        async function tanyaYaAdmin(judul, pesan) {
+            const r = await Swal.fire({
+                title: judul, text: pesan, icon: 'warning', showCancelButton: true,
+                confirmButtonText: 'Ya, lanjutkan', cancelButtonText: 'Batal',
+                confirmButtonColor: '#4d2207', cancelButtonColor: '#95a5a6'
+            });
+            return !!r.isConfirmed;
+        }
+
+        async function tambahUstadzBaru() {
+            let namaBaru = await tanyaTeksAdmin("Tambah Nama Ustadz", "", "Tanpa gelar awal");
             if (namaBaru && namaBaru.trim() !== "") {
                 namaBaru = namaBaru.trim();
                 const selectEl = document.getElementById('inputNamaUstadz');
@@ -3654,12 +4028,12 @@ async function prosesSimpanExcel() {
             }
         }
 
-        function hapusUstadzTerpilih() {
+        async function hapusUstadzTerpilih() {
             const selectEl = document.getElementById('inputNamaUstadz');
             if (selectEl.options.length === 0) return; // Jika kosong, batalkan
             
             const namaTerpilih = selectEl.value;
-            let yakin = confirm(`Yakin ingin menghapus nama "${namaTerpilih}" dari daftar dropdown?`);
+            let yakin = await tanyaYaAdmin("Hapus nama?", `Yakin ingin menghapus nama "${namaTerpilih}" dari daftar dropdown?`);
             
             if (yakin) {
                 selectEl.remove(selectEl.selectedIndex);
@@ -3853,8 +4227,8 @@ async function prosesSimpanExcel() {
             rekamRiwayatUbah(); // Merekam riwayat saat status dipilih
         }
 
-        function tambahStatusCustomBaru() {
-            let statusBaru = prompt("Masukkan status lainnya:");
+        async function tambahStatusCustomBaru() {
+            let statusBaru = await tanyaTeksAdmin("Tambah Status", "", "Tulis nama status");
             if (statusBaru && statusBaru.trim() !== "") {
                 statusBaru = statusBaru.trim();
                 let statusCustom = JSON.parse(safeLS.getItem('daftarStatusCustom') || '[]');
@@ -3871,9 +4245,9 @@ async function prosesSimpanExcel() {
             }
         }
 
-        function hapusStatusCustom(status, event) {
+        async function hapusStatusCustom(status, event) {
             event.stopPropagation(); // Mencegah terklik saat menghapus
-            let yakin = confirm(`Yakin ingin menghapus status "${status}" secara permanen?`);
+            let yakin = await tanyaYaAdmin("Hapus status?", `Yakin ingin menghapus status "${status}" secara permanen?`);
             if (yakin) {
                 let statusCustom = JSON.parse(safeLS.getItem('daftarStatusCustom') || '[]');
                 statusCustom = statusCustom.filter(s => s !== status);
@@ -4134,9 +4508,9 @@ async function prosesFinalSimpanUbah() {  tutupPasswordUbah();
             rekamRiwayatUbah(); 
         }
 
-        function ubahNamaUstadzManual() {
+        async function ubahNamaUstadzManual() {
             let namaLama = document.getElementById('teksNamaUstadzUbah').innerText;
-            let namaBaru = prompt("Ubah Nama Ustadz:", namaLama);
+            let namaBaru = await tanyaTeksAdmin("Ubah Nama Ustadz", namaLama, "");
             if (namaBaru && namaBaru.trim() !== "") {
                 document.getElementById('teksNamaUstadzUbah').innerText = namaBaru.trim();
                 rekamRiwayatUbah(); // <-- Rekam

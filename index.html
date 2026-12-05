@@ -269,6 +269,7 @@
         body.app-aktif #tombolMasukanMengambang { display: block !important; }
         #sideAdmin { display: none; }
         body.admin-aktif #sideAdmin { display: flex; }
+        body:not(.admin-aktif) #btnEditReview, body:not(.admin-aktif) #btnSaveReview, body:not(.admin-aktif) #editorToolbar { display: none !important; }
 
         /* --- APLIKASI UTAMA (SPA) --- */
         #main-app {
@@ -3320,22 +3321,73 @@
 
         let menungguLoginUntukMasuk = false;
 
-// Menu "Dasbor Admin" hanya tampil untuk email admin (ini hanya kemudahan tampilan;
-// hak akses tetap diperiksa di server saat admin.html dibuka)
-const EMAIL_ADMIN_UI = ["rosyad.rh8@gmail.com"];
+// Peran admin (ketua/admin) diambil dari server. Browser tidak menentukan sendiri.
+let peranSaya = "";
+const KUNCI_SESI_ADMIN = "maktabahSesiAdmin";
+let sesiAdminMemori = "";
 
-function emailDariToken(t) {
+function ambilSesiAdmin() {
+  try { return sessionStorage.getItem(KUNCI_SESI_ADMIN) || sesiAdminMemori || ""; }
+  catch (e) { return sesiAdminMemori || ""; }
+}
+function simpanSesiAdmin(sesi) {
+  sesiAdminMemori = sesi || "";
+  try { sessionStorage.setItem(KUNCI_SESI_ADMIN, sesi || ""); } catch (e) {}
+}
+function hapusSesiAdmin() {
+  sesiAdminMemori = "";
+  try { sessionStorage.removeItem(KUNCI_SESI_ADMIN); } catch (e) {}
+}
+
+async function postKeServer(body) {
+  const r = await fetch(GAS_WEBHOOK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+async function segarkanPeranSaya() {
+  const token = ambilTokenLogin();
+  if (!token) { peranSaya = ""; segarkanMenuAdmin(); return; }
   try {
-    let b64 = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    return String(JSON.parse(atob(b64)).email || "").toLowerCase();
-  } catch (e) { return ""; }
+    const hasil = await postKeServer({ aksi: "cekAkun", token: token });
+    if (hasil.kode === "LOGIN_DIPERLUKAN") { hapusTokenLogin(); peranSaya = ""; }
+    else peranSaya = hasil.peran || "";
+  } catch (e) {}
+  segarkanMenuAdmin();
 }
 
 function segarkanMenuAdmin() {
-  const t = ambilTokenLogin();
-  const email = t ? emailDariToken(t) : "";
-  document.body.classList.toggle("admin-aktif", !!email && EMAIL_ADMIN_UI.indexOf(email) !== -1);
+  document.body.classList.toggle("admin-aktif", !!peranSaya);
+}
+
+// Dialog SweetAlert2 untuk sandi lapisan kedua. True bila sesi berhasil dibuat.
+async function mintaSandiAdmin() {
+  for (;;) {
+    const r = await Swal.fire({
+      title: "Masukkan sandi admin",
+      input: "password",
+      inputPlaceholder: "Sandi admin",
+      showCancelButton: true,
+      confirmButtonText: "Masuk",
+      cancelButtonText: "Batal",
+      confirmButtonColor: "#4d2207",
+      cancelButtonColor: "#95a5a6",
+      inputValidator: v => (v ? null : "Sandi tidak boleh kosong"),
+      footer: '<a href="admin.html">Lupa sandi? Buka Dasbor Admin</a>'
+    });
+    if (!r.isConfirmed) return false;
+    const hasil = await postKeServer({ aksi: "masukSandi", token: ambilTokenLogin() || "", sandi: r.value });
+    if (hasil.kode === "LOGIN_DIPERLUKAN") {
+      hapusTokenLogin();
+      tampilkanGerbangLogin("Sesi login sudah habis. Silakan masuk lagi.");
+      return false;
+    }
+    if (hasil.status === "sukses") { simpanSesiAdmin(hasil.sesi); return true; }
+    await Swal.fire({ icon: "error", title: "Belum berhasil", text: hasil.pesan || "Sandi salah.", confirmButtonColor: "#4d2207" });
+  }
 }
 
 function bukaMasukanDariSidebar() {
@@ -3614,17 +3666,17 @@ async function kirimMasukanWeb() {
   }
 }
 
-async function kirimKeGoogleSheets(payload) {
-  const r = await fetch(GAS_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({}, payload, { token: ambilTokenLogin() || "" }))
-  });
-  const hasil = await r.json();
+async function kirimKeGoogleSheets(payload, sudahCobaSandi) {
+  const hasil = await postKeServer(Object.assign({}, payload, { token: ambilTokenLogin() || "", sesi: ambilSesiAdmin() }));
   if (hasil.kode === "LOGIN_DIPERLUKAN") {
     hapusTokenLogin();
     tampilkanGerbangLogin("Sesi login sudah habis. Silakan masuk lagi.");
     throw new Error("Sesi login sudah habis. Silakan masuk lagi.");
+  }
+  if (hasil.status === "sesi_diperlukan") {
+    hapusSesiAdmin();
+    if (!sudahCobaSandi && await mintaSandiAdmin()) return kirimKeGoogleSheets(payload, true);
+    throw new Error("Sandi admin diperlukan untuk menyimpan penilaian.");
   }
   if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Terjadi kesalahan pada Google Sheets.");
   return hasil;
@@ -3637,7 +3689,7 @@ async function muatDataExcel() {
   // 0. Katalog hanya dibuka setelah login Google
   const token = ambilTokenLogin();
   if (!token) return; // gerbang login muncul saat tombol "Buka Pustaka" ditekan
-  segarkanMenuAdmin();
+  segarkanPeranSaya();
   document.getElementById("gerbangLogin").style.display = "none";
 
   // 1. Tampilkan data tersimpan dulu (instan) -- hanya saat halaman pertama dibuka
@@ -5477,6 +5529,7 @@ if (sortPenulisSaatIni === 'wafat') {
         // Report: tulis alasan, lalu bagikan lewat fitur bagikan perangkat (atau salin)
         async function laporReview() {
             if (!currentBookInfo) return;
+            if (!ambilTokenLogin()) { tampilkanGerbangLogin("Silakan masuk dengan akun Google untuk mengirim laporan."); return; }
             const r = await Swal.fire({
                 title: 'Report review',
                 input: 'textarea',
@@ -5489,15 +5542,23 @@ if (sortPenulisSaatIni === 'wafat') {
                 cancelButtonColor: '#6c757d'
             });
             if (!r.isConfirmed || !r.value || !r.value.trim()) return;
-            const teks = 'Report review kitab: ' + (currentBookInfo.judul || '-') + '\n' + r.value.trim();
             try {
-                if (navigator.share) {
-                    await navigator.share({ text: teks });
-                } else {
-                    await navigator.clipboard.writeText(teks);
-                    tampilkanPesan('Laporan disalin. Tempel ke pesan yang Anda kirim.');
+                const hasil = await postKeServer({
+                    aksi: 'kirimLaporan',
+                    token: ambilTokenLogin(),
+                    judul: currentBookInfo.judul || '-',
+                    alasan: r.value.trim()
+                });
+                if (hasil.kode === 'LOGIN_DIPERLUKAN') {
+                    hapusTokenLogin();
+                    tampilkanGerbangLogin('Sesi login sudah habis. Silakan masuk lagi.');
+                    return;
                 }
-            } catch (e) {}
+                if (hasil.status !== 'sukses') throw new Error(hasil.pesan || 'Gagal mengirim laporan.');
+                tampilkanPesan(hasil.pesan);
+            } catch (e) {
+                tampilkanPesan('Gagal mengirim laporan.\n' + e.message);
+            }
         }
 
         function toggleMenuReview(e) {
@@ -5656,6 +5717,10 @@ if (sortPenulisSaatIni === 'wafat') {
 
         function toggleEditReview() {
             let input = document.getElementById('teksReviewInput');
+            if (!peranSaya && input && input.getAttribute('contenteditable') === 'false') {
+                tampilkanPesan('Hanya admin yang dapat mengedit penilaian.');
+                return;
+            }
             let btnEdit = document.getElementById('btnEditReview');
             let btnSave = document.getElementById('btnSaveReview');
             let toolbar = document.getElementById('editorToolbar');
@@ -5907,6 +5972,10 @@ if (sortPenulisSaatIni === 'wafat') {
         async function simpanReviewKitab(isAuto = false) {
             let txtArea = document.getElementById('teksReviewInput');
             if (!txtArea || !currentBookInfo) return;
+            if (!peranSaya) {
+                if (!isAuto) tampilkanPesan('Hanya admin yang dapat menyimpan penilaian.');
+                return;
+            }
 
             // Bersihkan tag "hantu" jika editor benar-benar kosong
             if (txtArea.innerText.trim() === "") {
