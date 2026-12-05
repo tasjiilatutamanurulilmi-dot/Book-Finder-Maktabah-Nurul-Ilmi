@@ -38,6 +38,8 @@
 
     <!-- TAMBAHKAN BARIS INI: Library SweetAlert2 untuk Popup -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Login Google (Google Identity Services) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <style>        
         :root {
@@ -2346,8 +2348,44 @@
 </head>
 <body>
 
+    <!-- GERBANG LOGIN GOOGLE: katalog hanya terbuka setelah masuk -->
+    <div id="gerbangLogin" style="display: none; position: fixed; inset: 0; z-index: 99999; background: #f5efe3; align-items: center; justify-content: center; padding: 16px; font-family: Arial, sans-serif;">
+        <div style="background: #fff; border-radius: 16px; max-width: 360px; width: 100%; padding: 28px 22px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.12);">
+            <h2 style="margin: 0 0 8px; font-family: serif; color: #5a3418;">Maktabah Nurul Ilmi</h2>
+            <p style="margin: 0 0 18px; color: #555; font-size: 14px; line-height: 1.5;">Silakan masuk dengan akun Google untuk membuka katalog, memberi penilaian, dan masukan.</p>
+            <div id="tombolGoogleLogin" style="display: flex; justify-content: center; min-height: 44px;"></div>
+            <p id="pesanLogin" style="color: #b00020; font-size: 13px; min-height: 18px; margin: 12px 0 0;"></p>
+        </div>
+    </div>
+
+    <!-- TOMBOL MASUKAN (penilaian web & saran) -->
+    <button type="button" id="tombolMasukanMengambang" onclick="bukaFormMasukan()" style="position: fixed; right: 16px; bottom: 16px; z-index: 900; border: none; border-radius: 999px; padding: 10px 16px; background: #5a3418; color: #fff; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.2); cursor: pointer;">Masukan</button>
+
+    <div id="modalMasukan" style="display: none; position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.45); align-items: center; justify-content: center; padding: 16px;">
+        <div style="background: #fff; color: #222; border-radius: 14px; max-width: 420px; width: 100%; padding: 22px; font-family: Arial, sans-serif; box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 style="margin: 0; font-family: serif; color: #5a3418;">Penilaian &amp; Masukan</h3>
+                <button type="button" onclick="tutupFormMasukan()" style="border: none; background: none; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <p style="margin: 0 0 6px; font-size: 14px;">Beri nilai untuk website ini:</p>
+            <div style="margin-bottom: 12px;">
+                <button type="button" onclick="aturBintang(1)" style="border: none; background: none; font-size: 30px; color: #ccc; cursor: pointer; padding: 0 2px;">&#9733;</button><button type="button" onclick="aturBintang(2)" style="border: none; background: none; font-size: 30px; color: #ccc; cursor: pointer; padding: 0 2px;">&#9733;</button><button type="button" onclick="aturBintang(3)" style="border: none; background: none; font-size: 30px; color: #ccc; cursor: pointer; padding: 0 2px;">&#9733;</button><button type="button" onclick="aturBintang(4)" style="border: none; background: none; font-size: 30px; color: #ccc; cursor: pointer; padding: 0 2px;">&#9733;</button><button type="button" onclick="aturBintang(5)" style="border: none; background: none; font-size: 30px; color: #ccc; cursor: pointer; padding: 0 2px;">&#9733;</button>
+            </div>
+            <label for="kategoriMasukan" style="font-size: 14px;">Kategori</label>
+            <select id="kategoriMasukan" style="width: 100%; box-sizing: border-box; padding: 8px; margin: 4px 0 12px; font-size: 14px;">
+                <option>Penilaian web</option>
+                <option>Saran fitur</option>
+                <option>Kesalahan (bug)</option>
+                <option>Data kitab</option>
+                <option>Lainnya</option>
+            </select>
+            <textarea id="isiMasukan" rows="5" maxlength="2000" placeholder="Tulis kekurangan atau saran Anda..." style="width: 100%; box-sizing: border-box; padding: 8px; font-size: 14px; font-family: Arial, sans-serif;"></textarea>
+            <button type="button" onclick="kirimMasukanWeb()" style="width: 100%; margin-top: 12px; border: none; border-radius: 10px; padding: 11px; background: #5a3418; color: #fff; font-size: 15px; cursor: pointer;">Kirim</button>
+        </div>
+    </div>
+
     <!-- LAYAR 1: SELAMAT DATANG -->
-    <div id="screen-1" class="screen font-serif" style="display: none;">
+    <div id="screen-1" class="screen font-serif">
         <div class="text-overlay">
             <h1 class="txt-selamat-datang fade-up delay-intro-1">Selamat Datang</h1>
             <p class="txt-di fade-up delay-intro-2">Di</p>
@@ -2373,7 +2411,7 @@
     </div>
 
     <!-- MAIN APP (SPA) -->
-    <div id="main-app" style="display: block; opacity: 1;">
+    <div id="main-app">
 
         <!-- NAVBAR ATAS -->
         <nav class="navbar" id="topNavbar" style="display: none;">
@@ -3464,7 +3502,18 @@
         });
 
         document.addEventListener("DOMContentLoaded", () => {
-            // Matikan sementara agar tidak mengganggu coding        
+            // Intro: layar 1 (6 detik) lalu layar persembahan
+            setTimeout(() => {
+                const screen1 = document.getElementById("screen-1");
+                screen1.style.opacity = '0';
+                setTimeout(() => {
+                    screen1.style.display = 'none';
+                    const screen2 = document.getElementById("screen-2");
+                    screen2.style.display = 'flex';
+                    void screen2.offsetWidth;
+                    screen2.style.opacity = '1';
+                }, 1500);
+            }, 6000);
         });
 
         // Memori untuk menyimpan jejak tab terakhir
@@ -3509,7 +3558,14 @@
             return "Etalase " + ranges.join(', ');
         }
 
+        let menungguLoginUntukMasuk = false;
+
         function masukAplikasi() {
+            if (!ambilTokenLogin()) {
+                menungguLoginUntukMasuk = true;
+                tampilkanGerbangLogin("Silakan masuk dengan akun Google untuk membuka pustaka.");
+                return;
+            }
             const screen2 = document.getElementById("screen-2");
             const mainApp = document.getElementById("main-app");
             
@@ -3678,6 +3734,112 @@
         // FILE: index.html - GANTI FUNGSI muatDataExcel()
 const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwxWtndnJSBo0kT6grMuVHlGYRkmsOAD7hoMwgBetYkvaW8YUyhFF9Tti5Hu7WYCf7/exec";
 
+// ===== LOGIN GOOGLE: wajib untuk membuka katalog, memberi penilaian & masukan =====
+// Ganti dengan ID klien OAuth (tipe Web application) dari Google Cloud Console
+const GOOGLE_CLIENT_ID = "477636080568-ehgaplu2deflhhaa67371ngf22pl143l.apps.googleusercontent.com";
+const KUNCI_TOKEN_LOGIN = "maktabahTokenLogin";
+let tokenLoginMemori = null; // cadangan jika penyimpanan browser tidak tersedia
+
+function ambilTokenLogin() {
+  if (tokenLoginMemori) return tokenLoginMemori;
+  try {
+    const t = localStorage.getItem(KUNCI_TOKEN_LOGIN);
+    if (!t) return null;
+    let b64 = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const isi = JSON.parse(atob(b64));
+    if (isi.exp * 1000 - Date.now() < 60000) { hapusTokenLogin(); return null; }
+    tokenLoginMemori = t;
+    return t;
+  } catch (e) {
+    return null;
+  }
+}
+
+function hapusTokenLogin() {
+  tokenLoginMemori = null;
+  try { localStorage.removeItem(KUNCI_TOKEN_LOGIN); } catch (e) {}
+}
+
+let gisSiapDipakai = false;
+function siapkanTombolLogin() {
+  if (!(window.google && google.accounts && google.accounts.id)) return false;
+  if (!gisSiapDipakai) {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: tanganiLoginGoogle });
+    gisSiapDipakai = true;
+  }
+  const wadah = document.getElementById("tombolGoogleLogin");
+  if (wadah && !wadah.hasChildNodes()) {
+    google.accounts.id.renderButton(wadah, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 260, locale: "id" });
+  }
+  return true;
+}
+
+function tampilkanGerbangLogin(pesan) {
+  document.getElementById("gerbangLogin").style.display = "flex";
+  document.getElementById("pesanLogin").innerText = pesan || "";
+  if (!siapkanTombolLogin()) {
+    const cek = setInterval(() => { if (siapkanTombolLogin()) clearInterval(cek); }, 300);
+  }
+}
+
+function tanganiLoginGoogle(respon) {
+  tokenLoginMemori = respon.credential;
+  try { localStorage.setItem(KUNCI_TOKEN_LOGIN, respon.credential); } catch (e) {}
+  document.getElementById("gerbangLogin").style.display = "none";
+  muatDataExcel();
+  if (menungguLoginUntukMasuk) { menungguLoginUntukMasuk = false; masukAplikasi(); }
+}
+
+// ===== MASUKAN & PENILAIAN =====
+let nilaiMasukanDipilih = 0;
+
+function bukaFormMasukan() {
+  if (!ambilTokenLogin()) { tampilkanGerbangLogin("Silakan masuk dengan akun Google untuk memberi masukan."); return; }
+  document.getElementById("modalMasukan").style.display = "flex";
+  aturBintang(nilaiMasukanDipilih);
+}
+
+function tutupFormMasukan() {
+  document.getElementById("modalMasukan").style.display = "none";
+}
+
+function aturBintang(n) {
+  nilaiMasukanDipilih = n;
+  document.querySelectorAll("#modalMasukan button[onclick^='aturBintang']").forEach((b, i) => {
+    b.style.color = i < n ? "#c9a227" : "#ccc";
+  });
+}
+
+async function kirimMasukanWeb() {
+  const token = ambilTokenLogin();
+  if (!token) { tampilkanGerbangLogin("Silakan masuk dengan akun Google terlebih dahulu."); return; }
+  const isi = document.getElementById("isiMasukan").value.trim();
+  const kategori = document.getElementById("kategoriMasukan").value;
+  if (!nilaiMasukanDipilih && !isi) { tampilkanPesan("Beri bintang atau tulis masukan terlebih dahulu."); return; }
+  try {
+    const r = await fetch(GAS_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ aksi: "kirimMasukan", token: token, nilai: nilaiMasukanDipilih, kategori: kategori, isi: isi })
+    });
+    const hasil = await r.json();
+    if (hasil.kode === "LOGIN_DIPERLUKAN") {
+      hapusTokenLogin();
+      tutupFormMasukan();
+      tampilkanGerbangLogin("Sesi login sudah habis. Silakan masuk lagi.");
+      return;
+    }
+    if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal mengirim masukan.");
+    tampilkanPesan(hasil.pesan);
+    document.getElementById("isiMasukan").value = "";
+    aturBintang(0);
+    tutupFormMasukan();
+  } catch (err) {
+    tampilkanPesan("Gagal mengirim masukan.\n" + err.message);
+  }
+}
+
 async function kirimKeGoogleSheets(payload) {
   const response = await fetch(GAS_WEBHOOK_URL, {
     method: "POST",
@@ -3697,6 +3859,11 @@ let sudahRenderDariCache = false;
 let teksDataTerakhir = null; // JSON mentah yang sedang tampil, untuk menghindari render ulang yang sia-sia
 
 async function muatDataExcel() {
+  // 0. Katalog hanya dibuka setelah login Google
+  const token = ambilTokenLogin();
+  if (!token) return; // gerbang login muncul saat tombol "Buka Pustaka" ditekan
+  document.getElementById("gerbangLogin").style.display = "none";
+
   // 1. Tampilkan data tersimpan dulu (instan) -- hanya saat halaman pertama dibuka
   if (!sudahRenderDariCache) {
     sudahRenderDariCache = true;
@@ -3715,8 +3882,13 @@ async function muatDataExcel() {
   // 2. Ambil data terbaru dari Google Sheets di latar belakang
   let allSheetsData;
   try {
-    const response = await fetch(GAS_WEBHOOK_URL);
+    const response = await fetch(GAS_WEBHOOK_URL + "?token=" + encodeURIComponent(token));
     const teks = await response.text();
+    if (teks.indexOf('"kode":"LOGIN_DIPERLUKAN"') !== -1) {
+      hapusTokenLogin();
+      tampilkanGerbangLogin("Sesi login sudah habis. Silakan masuk lagi.");
+      return;
+    }
     if (teks === teksDataTerakhir) return; // data sama persis: tidak perlu render ulang
     allSheetsData = JSON.parse(teks);
     teksDataTerakhir = teks;
@@ -6772,7 +6944,7 @@ async function prosesFinalSimpanUbah() {
             if (!posterId) return "";
             if (cachePosterUrl[posterId]) return cachePosterUrl[posterId];
             try {
-                const r = await fetch(GAS_WEBHOOK_URL + '?poster=' + encodeURIComponent(posterId));
+                const r = await fetch(GAS_WEBHOOK_URL + '?poster=' + encodeURIComponent(posterId) + '&token=' + encodeURIComponent(ambilTokenLogin() || ''));
                 const j = await r.json();
                 if (j.status === 'sukses' && j.dataUrl) {
                     cachePosterUrl[posterId] = j.dataUrl;

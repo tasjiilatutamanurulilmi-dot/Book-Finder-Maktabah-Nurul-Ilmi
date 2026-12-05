@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Maktabah Nurul Ilmi</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root { --coklat: #5a3418; --latar: #f5efe3; --kartu: #ffffff; --teks: #222; --muted: #6b6b6b; --garis: #e2d8c6; --merah: #b00020; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --latar: #1d1a17; --kartu: #2a2622; --teks: #eee; --muted: #aaa; --garis: #443c33; }
+  }
+  :root[data-theme="dark"] { --latar: #1d1a17; --kartu: #2a2622; --teks: #eee; --muted: #aaa; --garis: #443c33; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--latar); color: var(--teks); font-family: Arial, sans-serif; font-size: 15px; min-height: 100vh; overflow-x: hidden; }
+  header { background: var(--coklat); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-family: serif; }
+  main { padding: 16px; max-width: 1000px; margin: 0 auto; }
+  .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .tab { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab button { border: 1px solid var(--garis); background: var(--kartu); color: var(--teks); padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .tab button.aktif { background: var(--coklat); color: #fff; border-color: var(--coklat); }
+  .tabel-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .bintang { color: #c9a227; letter-spacing: 1px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  input, select, textarea { width: 100%; padding: 8px; font-size: 14px; border: 1px solid var(--garis); border-radius: 8px; background: var(--kartu); color: var(--teks); margin: 4px 0 10px; }
+  button.utama { background: var(--coklat); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  button.kecil { background: none; border: 1px solid var(--garis); color: var(--teks); border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  .pesan { color: var(--merah); font-size: 14px; min-height: 18px; }
+  .sukses { color: #2e7d32; }
+  #gerbang { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 16px; }
+  #gerbang .kartu { max-width: 360px; width: 100%; text-align: center; }
+  .kartu-pinjam { border-top: 3px solid var(--coklat); }
+  .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 600px) { .grid-form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="gerbang">
+  <div class="kartu">
+    <h2 style="margin: 0 0 6px; font-family: serif; color: var(--coklat);">Ruang Admin</h2>
+    <p class="muted" style="margin: 0 0 16px;">Masuk dengan akun Google admin. Akses diperiksa di server.</p>
+    <div id="tombolLogin" style="display: flex; justify-content: center; min-height: 44px;"></div>
+    <p id="pesanGerbang" class="pesan" style="margin-top: 12px;"></p>
+  </div>
+</div>
+
+<!-- DASBOR -->
+<div id="dasbor" style="display: none;">
+  <header>
+    <h1>Dasbor Admin Maktabah</h1>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span id="namaAdmin" style="font-size: 13px;"></span>
+      <button class="kecil" onclick="keluar()" style="background: transparent; color: #fff; border-color: #fff;">Keluar</button>
+    </div>
+  </header>
+  <main>
+    <div class="tab">
+      <button data-tab="pengunjung" class="aktif" onclick="pilihTab('pengunjung')">Pengunjung</button>
+      <button data-tab="masukan" onclick="pilihTab('masukan')">Masukan &amp; Penilaian</button>
+      <button data-tab="pinjam" onclick="pilihTab('pinjam')">Peminjaman</button>
+      <button id="tombolSegarkan" onclick="muatDaftar()" style="margin-left: auto;">Segarkan</button>
+    </div>
+    <p id="pesanDasbor" class="pesan"></p>
+
+    <section id="panel-pengunjung" class="kartu"></section>
+    <section id="panel-masukan" class="kartu" style="display: none;"></section>
+    <section id="panel-pinjam" style="display: none;"></section>
+  </main>
+</div>
+
+<script>
+// Samakan dengan index.html
+const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwxWtndnJSBo0kT6grMuVHlGYRkmsOAD7hoMwgBetYkvaW8YUyhFF9Tti5Hu7WYCf7/exec";
+const GOOGLE_CLIENT_ID = "477636080568-ehgaplu2deflhhaa67371ngf22pl143l.apps.googleusercontent.com";
+const KUNCI_TOKEN_LOGIN = "maktabahTokenLogin";
+let tokenMemori = null;
+let dataAdmin = null;
+
+function ambilToken() {
+  if (tokenMemori) return tokenMemori;
+  try {
+    const t = localStorage.getItem(KUNCI_TOKEN_LOGIN);
+    if (!t) return null;
+    let b64 = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const isi = JSON.parse(atob(b64));
+    if (isi.exp * 1000 - Date.now() < 60000) { hapusToken(); return null; }
+    tokenMemori = t;
+    return t;
+  } catch (e) { return null; }
+}
+function hapusToken() {
+  tokenMemori = null;
+  try { localStorage.removeItem(KUNCI_TOKEN_LOGIN); } catch (e) {}
+}
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function tampilGerbang(pesan) {
+  document.getElementById("dasbor").style.display = "none";
+  document.getElementById("gerbang").style.display = "flex";
+  document.getElementById("pesanGerbang").innerText = pesan || "";
+  siapkanLogin();
+}
+function tampilDasbor() {
+  document.getElementById("gerbang").style.display = "none";
+  document.getElementById("dasbor").style.display = "block";
+}
+
+let gisSiap = false;
+function siapkanLogin() {
+  if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(siapkanLogin, 300); return; }
+  if (!gisSiap) {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: tanganiLogin });
+    gisSiap = true;
+  }
+  const w = document.getElementById("tombolLogin");
+  if (!w.hasChildNodes()) google.accounts.id.renderButton(w, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 260, locale: "id" });
+}
+function tanganiLogin(r) {
+  tokenMemori = r.credential;
+  try { localStorage.setItem(KUNCI_TOKEN_LOGIN, r.credential); } catch (e) {}
+  muatDaftar();
+}
+function keluar() {
+  hapusToken();
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  tampilGerbang("Anda sudah keluar.");
+}
+
+async function panggil(aksi, data) {
+  const token = ambilToken();
+  if (!token) throw new Error("LOGIN");
+  const r = await fetch(GAS_WEBHOOK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ aksi: aksi, token: token }, data || {}))
+  });
+  const hasil = await r.json();
+  if (hasil.kode === "LOGIN_DIPERLUKAN") throw new Error("LOGIN");
+  if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal.");
+  return hasil;
+}
+
+function pesanDasbor(t, ok) {
+  const el = document.getElementById("pesanDasbor");
+  el.innerText = t || "";
+  el.className = "pesan" + (ok ? " sukses" : "");
+}
+
+async function muatDaftar() {
+  if (!ambilToken()) { tampilGerbang(); return; }
+  pesanDasbor("Memuat data...", true);
+  try {
+    dataAdmin = await panggil("adminDaftar");
+    tampilDasbor();
+    document.getElementById("namaAdmin").innerText = "";
+    pesanDasbor("");
+    gambarPengunjung();
+    gambarMasukan();
+    gambarPeminjaman();
+  } catch (e) {
+    if (e.message === "LOGIN") { tampilGerbang("Silakan masuk dengan akun Google admin."); return; }
+    pesanDasbor("Gagal memuat: " + e.message);
+  }
+}
+
+function pilihTab(nama) {
+  ["pengunjung", "masukan", "pinjam"].forEach(t => {
+    document.getElementById("panel-" + (t === "pinjam" ? "pinjam" : t)).style.display = (t === nama) ? "block" : "none";
+  });
+  document.querySelectorAll(".tab button[data-tab]").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
+}
+
+function gambarPengunjung() {
+  const baris = (dataAdmin.pengunjung || []).slice().sort((a, b) => String(b["Kunjungan Terakhir"]).localeCompare(String(a["Kunjungan Terakhir"])));
+  let h = `<h3 style="margin:0 0 4px;">Pengunjung login</h3><p class="muted" style="margin:0 0 10px;">Total ${baris.length} akun. Kunjungan dihitung ulang setiap 6 jam.</p>`;
+  if (!baris.length) h += `<p class="muted">Belum ada pengunjung.</p>`;
+  else {
+    h += `<div class="tabel-wrap"><table><tr><th>Nama</th><th>Email</th><th>Kunjungan</th><th>Terakhir</th></tr>`;
+    baris.forEach(r => {
+      h += `<tr><td>${esc(r["Nama"])}</td><td>${esc(r["Email"])}</td><td>${esc(r["Jumlah Kunjungan"])}</td><td>${esc(r["Kunjungan Terakhir"])}</td></tr>`;
+    });
+    h += `</table></div>`;
+  }
+  document.getElementById("panel-pengunjung").innerHTML = h;
+}
+
+function gambarMasukan() {
+  const baris = (dataAdmin.masukan || []).slice().reverse();
+  let h = `<h3 style="margin:0 0 10px;">Masukan & penilaian</h3>`;
+  if (!baris.length) h += `<p class="muted">Belum ada masukan.</p>`;
+  baris.forEach(r => {
+    const n = parseInt(r["Nilai"], 10) || 0;
+    const bintang = n ? "★".repeat(n) + "☆".repeat(5 - n) : "";
+    h += `<div style="border-top:1px solid var(--garis); padding:10px 0;">
+      <div class="muted">${esc(r["Waktu"])} · ${esc(r["Nama"])} (${esc(r["Email"])}) · ${esc(r["Kategori"])}</div>
+      ${bintang ? `<div class="bintang">${bintang}</div>` : ""}
+      <div style="white-space:pre-wrap; margin-top:4px;">${esc(r["Isi"])}</div>
+    </div>`;
+  });
+  document.getElementById("panel-masukan").innerHTML = h;
+}
+
+function tanggalIndo(d) {
+  const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+}
+
+function gambarPeminjaman() {
+  const baris = dataAdmin.peminjaman || [];
+  let h = `<h3 style="margin:0 0 4px;">Peminjaman</h3>
+    <p class="muted" style="margin:0 0 10px;">Ubah status atau catat pengembalian. Perubahan langsung ke Google Sheets dan tampil di situs.</p>`;
+  if (!baris.length) h += `<p class="muted">Tidak ada data peminjaman.</p>`;
+  baris.forEach((r, i) => {
+    const status = String(r["Status"] || "");
+    h += `<div class="kartu kartu-pinjam" id="pinjam-${i}">
+      <div><b>${esc(r["judul kitab"])}</b> <span class="muted">Jilid: ${esc(r["Jilid Berapa"])}</span></div>
+      <div class="muted">${esc(r["Nama Ustadz"])} · pinjam ${esc(r["Tanggal Pinjam"])} · kembali ${esc(r["Tanggal Kembali"])} · ${esc(r["Etalase, Rak"])}</div>
+      <div class="grid-form" style="margin-top:10px;">
+        <div><label class="muted">Nama ustadz</label><input id="nama-${i}" value="${esc(r["Nama Ustadz"])}"></div>
+        <div><label class="muted">Status</label>
+          <select id="status-${i}">
+            ${["Dipinjam", "Kembali", "Hilang"].map(s => `<option ${status.toLowerCase().indexOf(s.toLowerCase()) === 0 ? "selected" : ""}>${s}</option>`).join("")}
+          </select></div>
+        <div><label class="muted">Jilid (mis. "Jilid 2" atau "Semua Jilid")</label><input id="jilid-${i}" value="${esc(r["Jilid Berapa"])}"></div>
+        <div><label class="muted">Tanggal kembali (kosongkan jika belum)</label><input id="tglkembali-${i}" value="${esc(r["Tanggal Kembali"] === "-" ? "" : r["Tanggal Kembali"])}"></div>
+      </div>
+      <div style="margin-top:6px;"><button class="utama" onclick="simpanPinjam(${i})">Simpan</button></div>
+      <p class="pesan" id="pesan-${i}"></p>
+    </div>`;
+  });
+  document.getElementById("panel-pinjam").innerHTML = h;
+}
+
+async function simpanPinjam(i) {
+  const r = dataAdmin.peminjaman[i];
+  const statusBaru = document.getElementById("status-" + i).value;
+  const tglIsi = document.getElementById("tglkembali-" + i).value.trim();
+  const pesanEl = document.getElementById("pesan-" + i);
+  const tglInput = (statusBaru === "Dipinjam") ? "-" : (tglIsi || tanggalIndo(new Date()));
+  const noUrut = r["mor urut kit"] || r["nomor urut kitab"] || "";
+  try {
+    await panggil("adminUbahPinjam", {
+      teksUpdate: "Update: " + tanggalIndo(new Date()),
+      data: {
+        namaLama: r["Nama Ustadz"],
+        noUrut: noUrut,
+        judul: r["judul kitab"],
+        rak: r["Etalase, Rak"],
+        namaBaru: document.getElementById("nama-" + i).value.trim(),
+        statusBaru: statusBaru,
+        jilidBaru: document.getElementById("jilid-" + i).value.trim(),
+        tglInputIndo: tglInput
+      }
+    });
+    pesanEl.className = "pesan sukses";
+    pesanEl.innerText = "Tersimpan.";
+    await muatDaftar();
+  } catch (e) {
+    if (e.message === "LOGIN") { tampilGerbang("Sesi habis. Silakan masuk lagi."); return; }
+    pesanEl.className = "pesan";
+    pesanEl.innerText = "Gagal: " + e.message;
+  }
+}
+
+// Mulai: jika sudah ada token tersimpan, langsung coba muat
+if (ambilToken()) muatDaftar(); else tampilGerbang();
+</script>
+</body>
+</html>
