@@ -256,6 +256,19 @@
         .delay-intro-3 { animation-delay: 2.5s; }
         .delay-intro-4 { animation-delay: 3.5s; }
         
+        /* --- TOMBOL MASUKAN MENGAMBANG (hanya tampil setelah aplikasi terbuka) --- */
+        #tombolMasukanMengambang {
+            display: none !important;
+            position: fixed !important;
+            right: 18px !important; bottom: 18px !important; left: auto !important; top: auto !important;
+            z-index: 900; border: none; border-radius: 999px; padding: 10px 18px;
+            background: #5a3418; color: #fff; font-size: 14px; font-family: inherit;
+            box-shadow: 0 4px 14px rgba(0,0,0,.22); cursor: pointer; white-space: nowrap;
+        }
+        body.app-aktif #tombolMasukanMengambang { display: block !important; }
+        #sideAdmin { display: none; }
+        body.admin-aktif #sideAdmin { display: flex; }
+
         /* --- APLIKASI UTAMA (SPA) --- */
         #main-app {
             display: none; opacity: 0; transition: opacity 1.5s ease;
@@ -2359,7 +2372,6 @@
     </div>
 
     <!-- TOMBOL MASUKAN (penilaian web & saran) -->
-    <button type="button" id="tombolMasukanMengambang" onclick="bukaFormMasukan()" style="position: fixed; right: 16px; bottom: 16px; z-index: 900; border: none; border-radius: 999px; padding: 10px 16px; background: #5a3418; color: #fff; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.2); cursor: pointer;">Masukan</button>
 
     <div id="modalMasukan" style="display: none; position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.45); align-items: center; justify-content: center; padding: 16px;">
         <div style="background: #fff; color: #222; border-radius: 14px; max-width: 420px; width: 100%; padding: 22px; font-family: Arial, sans-serif; box-sizing: border-box;">
@@ -2502,6 +2514,14 @@
 
             <!-- Menu Bawah (Informasi) -->
             <div class="sidebar-footer">
+                <div class="side-item" id="sideAdmin" onclick="window.location.href='admin.html'">
+                    <span class="side-text">Dasbor Admin</span>
+                    <i class="fa-solid fa-user-shield side-icon"></i>
+                </div>
+                <div class="side-item" onclick="bukaMasukanDariSidebar()">
+                    <span class="side-text">Masukan</span>
+                    <i class="fa-solid fa-comment-dots side-icon"></i>
+                </div>
                 <div class="side-item" onclick="pindahDariSidebar('info')">
                     <span class="side-text" style="font-weight: 600;">Informasi</span>
                     <i class="fa-solid fa-info-circle side-icon" style="font-size: 1.5rem;"></i>
@@ -3560,6 +3580,29 @@
 
         let menungguLoginUntukMasuk = false;
 
+// Menu "Dasbor Admin" hanya tampil untuk email admin (ini hanya kemudahan tampilan;
+// hak akses tetap diperiksa di server saat admin.html dibuka)
+const EMAIL_ADMIN_UI = ["rosyad.rh8@gmail.com"];
+
+function emailDariToken(t) {
+  try {
+    let b64 = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return String(JSON.parse(atob(b64)).email || "").toLowerCase();
+  } catch (e) { return ""; }
+}
+
+function segarkanMenuAdmin() {
+  const t = ambilTokenLogin();
+  const email = t ? emailDariToken(t) : "";
+  document.body.classList.toggle("admin-aktif", !!email && EMAIL_ADMIN_UI.indexOf(email) !== -1);
+}
+
+function bukaMasukanDariSidebar() {
+  toggleSidebar();
+  setTimeout(bukaFormMasukan, 400);
+}
+
         function masukAplikasi() {
             if (!ambilTokenLogin()) {
                 menungguLoginUntukMasuk = true;
@@ -3575,6 +3618,7 @@
                 mainApp.style.display = 'block';
                 void mainApp.offsetWidth;
                 mainApp.style.opacity = '1';
+                document.body.classList.add('app-aktif');
                 
                 // Trigger ulang animasi kotak saat menu home baru dibuka
                 document.querySelectorAll('.home-card').forEach(el => {
@@ -3862,6 +3906,7 @@ async function muatDataExcel() {
   // 0. Katalog hanya dibuka setelah login Google
   const token = ambilTokenLogin();
   if (!token) return; // gerbang login muncul saat tombol "Buka Pustaka" ditekan
+  segarkanMenuAdmin();
   document.getElementById("gerbangLogin").style.display = "none";
 
   // 1. Tampilkan data tersimpan dulu (instan) -- hanya saat halaman pertama dibuka
@@ -8121,5 +8166,7 @@ function lompatCepatDariTabel(jenis, nilaiUtama, judulKitab, nomorUrut, nilaiLen
             jadwal();
         })();
     </script>
+    <button type="button" id="tombolMasukanMengambang" onclick="bukaFormMasukan()">Masukan</button>
+
 </body>
 </html>
