@@ -269,7 +269,6 @@
         body.app-aktif #tombolMasukanMengambang { display: block !important; }
         #sideAdmin { display: none; }
         body.admin-aktif #sideAdmin { display: flex; }
-        body:not(.admin-aktif) #btnEditReview, body:not(.admin-aktif) #btnSaveReview, body:not(.admin-aktif) #editorToolbar { display: none !important; }
 
         /* --- APLIKASI UTAMA (SPA) --- */
         #main-app {
@@ -3678,7 +3677,7 @@ async function kirimKeGoogleSheets(payload, sudahCobaSandi) {
     if (!sudahCobaSandi && await mintaSandiAdmin()) return kirimKeGoogleSheets(payload, true);
     throw new Error("Sandi admin diperlukan untuk menyimpan penilaian.");
   }
-  if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Terjadi kesalahan pada Google Sheets.");
+  if (hasil.status !== "sukses" && hasil.status !== "menunggu") throw new Error(hasil.pesan || "Terjadi kesalahan pada Google Sheets.");
   return hasil;
 }
 
@@ -5717,10 +5716,6 @@ if (sortPenulisSaatIni === 'wafat') {
 
         function toggleEditReview() {
             let input = document.getElementById('teksReviewInput');
-            if (!peranSaya && input && input.getAttribute('contenteditable') === 'false') {
-                tampilkanPesan('Hanya admin yang dapat mengedit penilaian.');
-                return;
-            }
             let btnEdit = document.getElementById('btnEditReview');
             let btnSave = document.getElementById('btnSaveReview');
             let toolbar = document.getElementById('editorToolbar');
@@ -5972,10 +5967,6 @@ if (sortPenulisSaatIni === 'wafat') {
         async function simpanReviewKitab(isAuto = false) {
             let txtArea = document.getElementById('teksReviewInput');
             if (!txtArea || !currentBookInfo) return;
-            if (!peranSaya) {
-                if (!isAuto) tampilkanPesan('Hanya admin yang dapat menyimpan penilaian.');
-                return;
-            }
 
             // Bersihkan tag "hantu" jika editor benar-benar kosong
             if (txtArea.innerText.trim() === "") {
@@ -6016,7 +6007,7 @@ if (sortPenulisSaatIni === 'wafat') {
             try {
                 const hasil = await Promise.race([
                     kirimKeGoogleSheets({
-                        aksi: "simpanReview",
+                        aksi: peranSaya ? "simpanReview" : "usulanReview",
                         etalase: etalaseFolder,
                         nomorUrut: currentBookInfo.nomorUrut,
                         judul: currentBookInfo.judul,
@@ -6028,10 +6019,21 @@ if (sortPenulisSaatIni === 'wafat') {
                         fotoDepan: finalPathDepan,
                         fotoSamping: finalPathSamping,
                         posterDataUrl: pathPosterTemp || "",
-                        teksReview: teksBaru
+                        teksReview: teksBaru,
+                        perubahan: { teks: !!adaPerubahanTeks, fotoDepan: !!adaFotoDepanBaru, fotoSamping: !!adaFotoSampingBaru, poster: !!adaPosterBaru }
                     }),
                     new Promise((_, tolak) => setTimeout(() => tolak(new Error("Waktu tunggu habis (lebih dari 60 detik). Koneksi mungkin lambat atau server sedang sibuk.")), 60000))
                 ]);
+
+                if (hasil && hasil.status === "menunggu") {
+                    txtArea.innerHTML = currentBookInfo.teksReview || "";
+                    pathFotoDepanTemp = currentBookInfo.fotoDepan || "";
+                    pathFotoSampingTemp = currentBookInfo.fotoSamping || "";
+                    pathPosterTemp = "";
+                    kembalikanUI();
+                    if (progres) progres.berhasil(hasil.pesan); else tampilkanPesan(hasil.pesan);
+                    return;
+                }
 
                 currentBookInfo.teksReview = teksBaru;
                 currentBookInfo.fotoDepan = (hasil && hasil.fotoDepanUrl) || finalPathDepan;

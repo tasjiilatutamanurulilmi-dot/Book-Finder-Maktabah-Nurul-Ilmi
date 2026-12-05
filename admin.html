@@ -2367,7 +2367,9 @@
   .admin-topbar .sub { font-size: .8rem; opacity: .8; margin-left: 10px; }
   .admin-topbar .aksi a, .admin-topbar .aksi button { color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.5);
     border-radius: 999px; padding: 6px 14px; font-size: .85rem; cursor: pointer; text-decoration: none; margin-left: 8px; }
-  .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 18px 16px 6px; }
+  .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 14px 16px 10px; position: sticky; top: var(--topbar-h, 0px); z-index: 790; background: var(--bg-color, #fcfaf6); box-shadow: 0 8px 10px -10px rgba(0,0,0,.3); }
+  .admin-spinner { width: 22px; height: 22px; border: 3px solid #e5d9c8; border-top-color: #4d2207; border-radius: 50%; animation: admin-putar .8s linear infinite; }
+  @keyframes admin-putar { to { transform: rotate(360deg); } }
   .admin-tabs button { border: 1px solid var(--border-color, #d9c8b4); background: transparent; color: var(--brown-dark, #4d2207);
     padding: 9px 18px; border-radius: 999px; cursor: pointer; font-size: .95rem; font-family: 'Segoe UI', sans-serif; }
   .admin-tabs button.aktif { background: var(--brown-dark, #4d2207); color: #fff; border-color: var(--brown-dark, #4d2207); }
@@ -2404,6 +2406,14 @@
     <div id="tombolLoginAdmin" style="display: flex; justify-content: center; min-height: 44px;"></div>
     <p id="pesanGerbangAdmin" style="color: #b00020; font-size: 14px; min-height: 18px; margin: 12px 0 0;"></p>
     <p style="margin: 18px 0 0; font-size: 13px;"><a href="index.html" style="color: var(--brown-light, #8a5a2b);">Kembali ke katalog</a></p>
+  </div>
+</div>
+
+<!-- OVERLAY PROGRES: tampil saat data sedang diproses ke server -->
+<div id="layarProgres" style="display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(40, 20, 5, .35); align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: #fff; border-radius: 14px; padding: 20px 24px; display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.2);">
+    <div class="admin-spinner"></div>
+    <span id="teksProgres" style="color: var(--brown-dark, #4d2207); font-weight: 600;">Memproses...</span>
   </div>
 </div>
 
@@ -2445,6 +2455,7 @@
     <button type="button" data-tab="pinjam" class="aktif" onclick="pilihTabAdmin('pinjam')">Peminjaman</button>
     <button type="button" data-tab="pengunjung" onclick="pilihTabAdmin('pengunjung')">Pengunjung</button>
     <button type="button" data-tab="masukan" onclick="pilihTabAdmin('masukan')">Masukan &amp; Penilaian</button>
+    <button type="button" id="tabPersetujuan" data-tab="persetujuan" onclick="pilihTabAdmin('persetujuan')">Persetujuan</button>
     <button type="button" data-tab="laporan" onclick="pilihTabAdmin('laporan')">Laporan</button>
     <button type="button" data-tab="pengaturan" onclick="pilihTabAdmin('pengaturan')">Pengaturan</button>
   </nav>
@@ -2501,6 +2512,12 @@
   <section id="panel-masukan" class="admin-panel" style="display: none;">
     <div class="admin-kartu"><h3 class="font-serif" style="margin: 0 0 10px; color: var(--brown-dark, #4d2207);">Masukan &amp; penilaian</h3>
       <div id="isiMasukan"></div></div>
+  </section>
+
+  <section id="panel-persetujuan" class="admin-panel" style="display: none;">
+    <div class="admin-kartu"><h3 class="font-serif admin-sec-judul">Persetujuan usulan penilaian</h3>
+      <p class="admin-muted" style="margin: 0 0 10px; line-height: 1.5;">Perubahan teks, foto, dan poster dari pengunjung menunggu persetujuan admin. Setiap usulan dan keputusannya tercatat di sheet "Usulan". Simpanan langsung dari admin juga ikut tercatat.</p>
+      <div id="isiPersetujuan" class="admin-tabel-wrap"></div></div>
   </section>
 
   <section id="panel-laporan" class="admin-panel" style="display: none;">
@@ -3165,6 +3182,7 @@ function tampilGerbangAdmin(pesan) {
 }
 
 function tampilHalamanAdmin() {
+  aturTinggiTopbar();
   document.getElementById("gerbangAdmin").style.display = "none";
   document.getElementById("halamanAdmin").style.display = "block";
 }
@@ -3202,18 +3220,6 @@ function hapusSesiAdmin() {
 }
 
 // Satu pintu ke server. Melempar "LOGIN" bila sesi Google habis.
-async function postAdmin(data) {
-  const token = ambilTokenLogin();
-  if (!token) throw new Error("LOGIN");
-  const r = await fetch(GAS_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({ token: token, sesi: ambilSesiAdmin() }, data))
-  });
-  const hasil = await r.json();
-  if (hasil.kode === "LOGIN_DIPERLUKAN") throw new Error("LOGIN");
-  return hasil;
-}
 
 // Dialog SweetAlert2 untuk memasukkan sandi lapisan kedua. Resolve true bila sesi berhasil dibuat.
 async function mintaSandiAdmin() {
@@ -3347,14 +3353,21 @@ async function muatSemuaAdmin() {
     if (hasil.status !== "sukses") throw new Error(hasil.pesan || "Gagal memuat data.");
     dataAdminCache = hasil;
 
-    const r = await fetch(GAS_WEBHOOK_URL + "?token=" + encodeURIComponent(ambilTokenLogin()));
-    const teks = await r.text();
+    tampilProgres("Memuat katalog...");
+    let teks;
+    try {
+      const r = await fetch(GAS_WEBHOOK_URL + "?token=" + encodeURIComponent(ambilTokenLogin()));
+      teks = await r.text();
+    } finally {
+      sembunyikanProgres();
+    }
     if (teks.indexOf('"kode":"LOGIN_DIPERLUKAN"') !== -1) throw new Error("LOGIN");
     prosesDataSheets(JSON.parse(teks));
 
     renderPeminjaman();
     gambarPengunjungAdmin();
     gambarMasukanAdmin();
+    gambarPersetujuanAdmin();
     gambarLaporanAdmin();
     gambarPengaturanAdmin();
     document.getElementById("gerbangSandiAdmin").style.display = "none";
@@ -3363,6 +3376,185 @@ async function muatSemuaAdmin() {
     if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
     if (/ditolak/i.test(e.message)) { hapusTokenLogin(); hapusSesiAdmin(); tampilGerbangAdmin("Akun ini tidak memiliki akses admin."); return; }
     tampilGerbangAdmin("Gagal memuat data: " + e.message);
+  }
+}
+
+// ==========================================================
+// PROGRES SIMPAN (overlay) & PEMANGGILAN SERVER
+// ==========================================================
+let hitungProgres = 0;
+function tampilProgres(teks) {
+  hitungProgres++;
+  document.getElementById("teksProgres").innerText = teks || "Memproses...";
+  document.getElementById("layarProgres").style.display = "flex";
+}
+function sembunyikanProgres() {
+  hitungProgres = Math.max(0, hitungProgres - 1);
+  if (hitungProgres === 0) document.getElementById("layarProgres").style.display = "none";
+}
+function teksProgresUntuk(aksi) {
+  const daftar = {
+    adminDaftar: "Memuat data...",
+    adminTambahPinjam: "Menyimpan peminjaman ke Google Sheets...",
+    adminUbahPinjam: "Menyimpan perubahan ke Google Sheets...",
+    simpanReview: "Menyimpan penilaian ke Google Sheets...",
+    usulanSetujui: "Menerapkan usulan...",
+    usulanTolak: "Mengirim penolakan ke pengusul...",
+    usulanDetail: "Memuat usulan...",
+    masukSandi: "Memeriksa sandi...",
+    ubahSandi: "Menyimpan sandi baru...",
+    aturLapisan: "Menyimpan pengaturan...",
+    tambahAdmin: "Menambah admin...",
+    hapusAdmin: "Menghapus admin...",
+    lupaKirimKode: "Mengirim kode verifikasi...",
+    lupaSetSandi: "Menyimpan sandi baru..."
+  };
+  return daftar[aksi] || "Memproses...";
+}
+
+// Satu pintu ke server. Melempar "LOGIN" bila sesi Google habis.
+async function postAdmin(data) {
+  const token = ambilTokenLogin();
+  if (!token) throw new Error("LOGIN");
+  tampilProgres(teksProgresUntuk(data.aksi));
+  let hasil;
+  try {
+    const r = await fetch(GAS_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ token: token, sesi: ambilSesiAdmin() }, data))
+    });
+    hasil = await r.json();
+  } finally {
+    sembunyikanProgres();
+  }
+  if (hasil.kode === "LOGIN_DIPERLUKAN") throw new Error("LOGIN");
+  return hasil;
+}
+
+// Tinggi topbar dipakai untuk menempelkan tab tepat di bawahnya
+function aturTinggiTopbar() {
+  const t = document.querySelector(".admin-topbar");
+  if (t) document.documentElement.style.setProperty("--topbar-h", t.offsetHeight + "px");
+}
+window.addEventListener("resize", aturTinggiTopbar);
+
+// ==========================================================
+// TAB PERSETUJUAN (usulan penilaian dari pengunjung)
+// ==========================================================
+function gambarPersetujuanAdmin() {
+  const semua = (dataAdminCache.usulan || []).slice().reverse();
+  const menunggu = semua.filter(u => u["Status"] === "Menunggu").length;
+  const tab = document.getElementById("tabPersetujuan");
+  if (tab) tab.innerText = "Persetujuan" + (menunggu ? " (" + menunggu + ")" : "");
+
+  let h = "";
+  if (!semua.length) h = '<p class="admin-muted">Belum ada usulan maupun perubahan penilaian.</p>';
+  else {
+    h = '<table class="admin-tabel"><tr><th>Waktu</th><th>Pengusul</th><th>Kitab</th><th>Perubahan</th><th>Status</th><th></th></tr>';
+    semua.forEach(u => {
+      const stat = u["Status"] || "-";
+      const warna = stat === "Menunggu" ? "#b9770e" : (stat === "Ditolak" ? "#c0392b" : "#1e7b34");
+      h += "<tr><td>" + esc(u["Waktu"]) + "</td>" +
+        "<td>" + esc(u["Nama"]) + "<br><span class='admin-muted'>" + esc(u["Email"]) + "</span></td>" +
+        "<td>" + esc(u["Judul Kitab"]) + "<br><span class='admin-muted'>" + esc(u["Etalase"]) + " · No. " + esc(u["Nomor Urut"]) + "</span></td>" +
+        "<td>" + esc(u["Jenis"]) + "</td>" +
+        "<td><strong style='color: " + warna + ";'>" + esc(stat) + "</strong>" +
+          (u["Komentar"] ? "<br><span class='admin-muted'>" + esc(u["Komentar"]) + "</span>" : "") + "</td>" +
+        "<td style='text-align: right;'>" + (u["ID File"] ? '<button type="button" class="admin-tombol-kecil" onclick="bukaUsulanAdmin(\'' + esc(u["ID"]) + '\')">Lihat</button>' : "") + "</td></tr>";
+    });
+    h += "</table>";
+  }
+  document.getElementById("isiPersetujuan").innerHTML = h;
+}
+
+async function bukaUsulanAdmin(id) {
+  let hasil;
+  try {
+    hasil = await kirimAdminAman({ aksi: "usulanDetail", id: id });
+  } catch (e) {
+    if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+    await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+    return;
+  }
+  if (hasil.status === "batal") return;
+  if (hasil.status !== "sukses") {
+    await Swal.fire({ icon: "error", title: "Gagal", text: hasil.pesan || "Usulan tidak dapat dibuka.", confirmButtonColor: "#4d2207" });
+    return;
+  }
+  const d = hasil.data || {};
+  const u = hasil.usulan || {};
+  const p = d.perubahan || {};
+  const kotakTeks = (html) => '<iframe sandbox="" style="width: 100%; height: 180px; border: 1px solid #e5d9c8; border-radius: 8px; background: #fff;" srcdoc="' + esc(html || "<i>(kosong)</i>") + '"></iframe>';
+  const gambar = (src, judul) => src ? '<div style="flex: 1; min-width: 160px;"><div class="admin-muted">' + judul + '</div><img src="' + esc(src) + '" style="max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid #e5d9c8;"></div>' : "";
+  const html =
+    '<div style="text-align: left; font-size: .92rem;">' +
+    '<p style="margin: 0 0 6px;"><strong>' + esc(u.nama) + '</strong> (' + esc(u.email) + ') · ' + esc(u.waktu) + '</p>' +
+    '<p style="margin: 0 0 6px;">Kitab: <strong>' + esc(d.judul) + '</strong> · ' + esc(d.etalase) + ' · No. ' + esc(d.nomorUrut) + '</p>' +
+    '<p style="margin: 0 0 10px;">Perubahan: ' + esc(u.jenis) + ' · Status: <strong>' + esc(u.status) + '</strong></p>' +
+    '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">' +
+      '<div><div class="admin-muted">Teks sekarang</div>' + kotakTeks(hasil.teksSekarang) + '</div>' +
+      '<div><div class="admin-muted">Teks usulan</div>' + kotakTeks(d.teksReview) + '</div>' +
+    '</div>' +
+    '<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px;">' +
+      (p.fotoDepan ? gambar(d.fotoDepan, "Foto depan usulan") : "") +
+      (p.fotoSamping ? gambar(d.fotoSamping, "Foto samping usulan") : "") +
+      (p.poster ? gambar(d.posterDataUrl, "Poster usulan") : "") +
+    '</div></div>';
+
+  const menunggu = u.status === "Menunggu";
+  const r = await Swal.fire({
+    title: "Usulan penilaian",
+    html: html,
+    width: "min(980px, 96vw)",
+    showConfirmButton: menunggu,
+    showDenyButton: menunggu,
+    showCancelButton: true,
+    confirmButtonText: "Setujui",
+    denyButtonText: "Tolak",
+    cancelButtonText: "Tutup",
+    confirmButtonColor: "#1e7b34",
+    denyButtonColor: "#c0392b",
+    cancelButtonColor: "#95a5a6"
+  });
+
+  if (r.isConfirmed) {
+    try {
+      const hs = await kirimAdminAman({ aksi: "usulanSetujui", id: id });
+      if (hs.status === "batal") return;
+      if (hs.status !== "sukses") throw new Error(hs.pesan || "Gagal menerapkan usulan.");
+      await Swal.fire({ icon: "success", title: "Disetujui", text: hs.pesan, confirmButtonColor: "#4d2207" });
+      await muatSemuaAdmin();
+    } catch (e) {
+      if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+      await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+    }
+    return;
+  }
+
+  if (r.isDenied) {
+    const k = await Swal.fire({
+      title: "Alasan penolakan",
+      input: "textarea",
+      inputPlaceholder: "Tulis komentar. Komentar ini dikirim ke email pengusul sebagai bahan introspeksi.",
+      inputValidator: v => (v && v.trim() ? null : "Komentar wajib diisi"),
+      showCancelButton: true,
+      confirmButtonText: "Kirim penolakan",
+      cancelButtonText: "Batal",
+      confirmButtonColor: "#c0392b",
+      cancelButtonColor: "#95a5a6"
+    });
+    if (!k.isConfirmed) return;
+    try {
+      const ht = await kirimAdminAman({ aksi: "usulanTolak", id: id, komentar: k.value.trim() });
+      if (ht.status === "batal") return;
+      if (ht.status !== "sukses") throw new Error(ht.pesan || "Gagal menolak usulan.");
+      await Swal.fire({ icon: "success", title: "Ditolak", text: ht.pesan, confirmButtonColor: "#4d2207" });
+      await muatSemuaAdmin();
+    } catch (e) {
+      if (e.message === "LOGIN") { hapusTokenLogin(); tampilGerbangAdmin("Sesi login sudah habis. Silakan masuk lagi."); return; }
+      await Swal.fire({ icon: "error", title: "Gagal", text: e.message, confirmButtonColor: "#4d2207" });
+    }
   }
 }
 
@@ -3527,7 +3719,7 @@ async function hapusAdminDaftarIndex(i) {
 async function muatDataExcel() { await muatSemuaAdmin(); }
 
 function pilihTabAdmin(nama) {
-  ["pinjam", "pengunjung", "masukan", "laporan", "pengaturan"].forEach(t => {
+  ["pinjam", "pengunjung", "masukan", "persetujuan", "laporan", "pengaturan"].forEach(t => {
     document.getElementById("panel-" + t).style.display = (t === nama) ? "block" : "none";
   });
   document.querySelectorAll(".admin-tabs button[data-tab]").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
@@ -3574,6 +3766,14 @@ function gambarMasukanAdmin() {
 
         // ================= FITUR RAHASIA UBAH SEMUA SANDI =================
 
+        // ================= MESIN KERANJANG PEMINJAMAN =================
+        let bukuTerpilihSementara = null;
+        let daftarKitabDipinjamForm = [];
+
+        function normalisasiArab(teks) {
+            if (!teks) return "";
+            return teks.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/و\s+/g, 'و').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
         function saringKitabPinjam(keyword) {
             const dropdown = document.getElementById('dropdownHasilKitabPinjam');
             dropdown.innerHTML = '';
@@ -4316,7 +4516,7 @@ async function prosesSimpanExcel() {
             let jilidBerubah = (JSON.stringify(jilidLamaArr) !== JSON.stringify(jilidBaruSort));
 
             // --- JIKA TIDAK ADA PERUBAHAN SAMA SEKALI ---
-            if (!namaBerubah && !statusBerubah && !jilidBerubah) {
+            if (!namaBerubah && !statusBerubah && !jilidBerubah && !tglBerubah) {
                 tutupModalAdminTabel('ubah'); // Langsung keluar, tanpa pamit
                 return;
             }
